@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
-from lez.selection_metrics import D, criteria, feasible_add, normalize_scores, number, select, summary
+from lez.selection_metrics import D, criteria, feasible_add, normalize_scores, number, osm_speed, select, summary
 
 
 def toy():
@@ -42,6 +42,14 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(number('0'))
         self.assertEqual(number('1.5',speed=True),1.5)
         self.assertAlmostEqual(number('30 mph',speed=True),48.28032)
+
+    def test_opt_in_motorcycle_speed_precedes_general_tags(self):
+        tags = {'maxspeed': '60', 'maxspeed:backward': '45', 'maxspeed:motorcycle': '50'}
+        self.assertEqual(osm_speed(tags, 'forward'), 60)
+        self.assertEqual(osm_speed(tags, 'backward'), 45)
+        self.assertEqual(osm_speed(tags, 'backward', motorcycle_first=True), 50)
+        self.assertIsNone(osm_speed(dict(tags, **{'maxspeed:motorcycle': 'signals'}), motorcycle_first=True))
+        self.assertIsNone(osm_speed({'maxspeed:type': 'VN:urban'}, motorcycle_first=True))
 
     def test_empty_sample_is_not_a_zero_distribution(self):
         self.assertIsNone(D(np.zeros(4),np.ones(4)/4))

@@ -41,6 +41,14 @@ def number(value, speed=False):
     return result if result > 0 else None
 
 
+def osm_speed(tags, direction=None, *, motorcycle_first=False):
+    """Read one numeric speed tag, with optional precedence for motorcycles."""
+    if motorcycle_first and 'maxspeed:motorcycle' in tags:
+        return number(tags['maxspeed:motorcycle'], speed=True)
+    general = tags.get('maxspeed')
+    return number(tags.get(f'maxspeed:{direction}', general) if direction else general, speed=True)
+
+
 def D(vector, network):
     denominator = float(np.sum(vector))
     return float(0.5 * np.abs(vector / denominator - network).sum()) if denominator else None
@@ -48,6 +56,10 @@ def D(vector, network):
 
 def load_data(work, report, options):
     work = Path(work)
+    speed_source = options.get('maxspeed_source', 'general_osm')
+    if speed_source not in {'general_osm', 'motorcycle_osm_first'}:
+        raise ValueError('Unknown maxspeed_source: ' + str(speed_source))
+    motorcycle_first = speed_source == 'motorcycle_osm_first'
     directory = input_path(work, report['paths']['directory'])
     walks = sorted(json.loads((directory / 'candidate_walks.json').read_text()), key=lambda r: r['route_id'])
     matrix = rows(directory / 'network_matrix.csv')
@@ -128,7 +140,8 @@ def load_data(work, report, options):
     for attribute in ('lanes','maxspeed'):
         observed=defaultdict(list)
         for pid,part in parts.items():
-            value=number(json.loads(part['tags_json']).get(attribute),speed=attribute=='maxspeed')
+            tags = json.loads(part['tags_json'])
+            value = osm_speed(tags, motorcycle_first=motorcycle_first) if attribute == 'maxspeed' else number(tags.get(attribute))
             if value is not None:
                 observed[rc_by_part[pid]].append(value)
                 observed['all'].append(value)
@@ -161,7 +174,7 @@ def load_data(work, report, options):
                 street_names.append(name)
             lane = number(tags.get('lanes'))
             direction=graph.arcs[aid]['direction']
-            speed = number(tags.get('maxspeed:'+direction,tags.get('maxspeed')), speed=True)
+            speed = osm_speed(tags, direction, motorcycle_first=motorcycle_first)
             if lane is not None:
                 lane_sum += lane * length
                 lane_length += length
@@ -184,7 +197,7 @@ def load_data(work, report, options):
         feature = {k: route[k] for k in ('route_id', 'stratum_id', 'rc_target', 'group', 'length_m', 'target_cell_fraction', 'reference_inside_length_fraction')}
         feature['sampling_zone'] = route.get('sampling_zone', route['stratum_id'])
         feature['lez2027_group'] = route.get('lez2027_group', 'unknown')
-        feature['lez2030_group'] = route['group']
+        feature['lez2030_group'] = route.get('lez2030_group', route['group'])
         feature['policy_version'] = route.get('policy_version', 'LEZ2030_research_scope')
         feature['survey_date'] = route.get('survey_date') or ''
         feature['lez_status_at_survey'] = route.get('lez_status_at_survey') or ''
@@ -274,6 +287,7 @@ def load_data(work, report, options):
                 'active_features': active, 'excluded_incomplete': ['lanes', 'maxspeed'] if complete_only else [],
                 'RC_X_denominator':'full_route_length_including_connectors; separate conditional_RC fractions sum to one',
                 'quartile_thresholds_in_normalized_space': thresholds,
+                'maxspeed_source': speed_source,
                 'imputation': 'RC-conditioned median of observed unique candidate-network parts, global observed median fallback; only scoring model, raw NULL preserved',
                 'model_medians':{a:{rc:medians[a,rc] for rc in (*RC,'connector','all')} for a in ('lanes','maxspeed')},
                 'model_is_observation':False}}

@@ -53,6 +53,7 @@ def numeric_overlay(data, observations, part_registry, graph, decisions):
     for arc in graph.arcs.values(): directions[arc['part_id']].add(arc['direction'])
     blocked = {}
     audit = []
+    motorcycle_first = data['normalization'].get('maxspeed_source') == 'motorcycle_osm_first'
     for feature, walk in zip(data['features'], data['walks']):
         rid = feature['route_id']; evidence = grouped[rid]; reasons = []
         decision = decisions[rid]
@@ -89,8 +90,8 @@ def numeric_overlay(data, observations, part_registry, graph, decisions):
                     (r['coverage']=='whole_route' or (r['coverage']=='part' and r['part_id']==pid) or
                      (r['coverage']=='segment' and r['segment_id']==segment_by_part[pid]))]
                 chosen = max(candidates, key=lambda r:(fw.timestamp(r['observed_at']), {'whole_route':0,'segment':1,'part':2}[r['coverage']]), default=None)
-                key = 'maxspeed:'+arc['direction'] if attribute=='maxspeed' else attribute
-                raw = sm.number(tags.get(key, tags.get(attribute)), speed=attribute=='maxspeed')
+                raw = (sm.osm_speed(tags, arc['direction'], motorcycle_first=motorcycle_first)
+                       if attribute == 'maxspeed' else sm.number(tags.get(attribute)))
                 fallback = raw if raw is not None else data['normalization']['model_medians'][attribute][arc['rc']]
                 if chosen:
                     value = float(chosen['value']); measured_sum += value*length; measured_length += length

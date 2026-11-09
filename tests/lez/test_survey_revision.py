@@ -45,6 +45,14 @@ class ObservedRevisionTests(unittest.TestCase):
         self.assertEqual(self.feature['lanes_scoring_model'],2)
         self.assertEqual(self.feature['junctions_per_km'],5)
 
+    def test_field_speed_overrides_motorcycle_osm_only_on_covered_part(self):
+        self.data['normalization']['maxspeed_source'] = 'motorcycle_osm_first'
+        self.data['parts']['p2']['tags_json'] = '{"lanes":"2","maxspeed":"60","maxspeed:motorcycle":"50"}'
+        self.overlay([self.observation('maxspeed', 30)])
+        self.assertEqual(self.feature['maxspeed_observed'], 30)
+        self.assertEqual(self.feature['maxspeed_observed_length_fraction'], .25)
+        self.assertEqual(self.feature['maxspeed_scoring_model'], 45)
+
     def test_whole_route_count_uses_full_route_km(self):
         r=self.observation('junction_count',8);r['coverage']='whole_route'
         self.overlay([r]);self.assertEqual(self.feature['junctions_per_km'],20)
