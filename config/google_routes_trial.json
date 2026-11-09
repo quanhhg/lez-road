@@ -1,0 +1,70 @@
+{
+  "route_id": "DIAG_A_RC1",
+  "label": "A × RC1, phương án thử thay A17",
+  "network_bundle": "38c5e7c40a1e823cc0c0",
+  "source_snapshot_utc": "2026-10-01T00:00:00Z",
+  "policy_version": "LEZ2027_2030_LEZ_FIRST_v1",
+  "arc_count": 64,
+  "length_m": 2694.003979017463,
+  "rc1_length_m": 2052.2322359669924,
+  "boundary_uncertainty_m": 2160.6953569557936,
+  "measurement_verified": false,
+  "official_gis_verified": false,
+  "street_sequence": [
+    "Phố Ô Quan Chưởng",
+    "Phố Thanh Hà",
+    "Phố Nguyễn Thiện Thuật",
+    "Phố Nguyễn Thiếp",
+    "Phố Gầm Cầu",
+    "Đường Trần Nhật Duật",
+    "Đường Trần Quang Khải",
+    "Đường Trần Khánh Dư"
+  ],
+  "anchors": [
+    {
+      "node_id": "osm/104770002",
+      "latitude": 21.03750289614819,
+      "longitude": 105.8528697072921
+    },
+    {
+      "node_id": "osm/2326711403",
+      "latitude": 21.040403896146195,
+      "longitude": 105.85023960729636
+    },
+    {
+      "node_id": "osm/438042806",
+      "latitude": 21.02460599615512,
+      "longitude": 105.86021480727727
+    }
+  ],
+  "review_points": [
+    {
+      "label": "Điểm đầu tại phố Ô Quan Chưởng",
+      "node_id": "osm/104770002",
+      "latitude": 21.03750289614819,
+      "longitude": 105.8528697072921,
+      "heading_degrees": 254
+    },
+    {
+      "label": "Phố Gầm Cầu → Đường Trần Nhật Duật",
+      "node_id": "osm/2326711403",
+      "latitude": 21.040403896146195,
+      "longitude": 105.85023960729636,
+      "heading_degrees": 135
+    },
+    {
+      "label": "Đường Trần Nhật Duật → Đường Trần Quang Khải",
+      "node_id": "osm/84797193",
+      "latitude": 21.03388539615031,
+      "longitude": 105.85533040728757,
+      "heading_degrees": 156
+    },
+    {
+      "label": "Đường Trần Quang Khải → Đường Trần Khánh Dư",
+      "node_id": "osm/6600251031",
+      "latitude": 21.025057296154873,
+      "longitude": 105.85996200727779,
+      "heading_degrees": 147
+    }
+  ]
+}
