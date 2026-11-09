@@ -182,10 +182,22 @@ def build(work,hanoi,context,output_dir=None,options=None):
         raise ValueError("Invalid cached2027 boundary street layer")
     pilot,pilot_line,pilot_report=_pilot_geometry(layer,options["lez2027_pilot"],context)
     pilot=hanoi.intersection(pilot);lez2030=hanoi.intersection(rings["ring3"])
-    groups,checks=compose(hanoi,pilot,lez2030,options.get("area_tolerance_m2",0.1))
+    ring1_scope = options.get("sampling_extent", "lez2030") == "ring1"
+    if options.get("sampling_extent", "lez2030") not in {"lez2030", "ring1"}:
+        raise ValueError("Unsupported policy sampling extent")
+    sampling_extent = rings["ring1"] if ring1_scope else lez2030
+    groups,checks=compose(hanoi,pilot,sampling_extent,options.get("area_tolerance_m2",0.1))
     if pilot.difference(rings["ring1"]).area()>options.get("area_tolerance_m2",0.1):
         raise ValueError("2027 pilot outside wholeRing1 reference")
-    buffers=[rings["exclusion_geometry"],pilot_line.buffer(options["lez2027_pilot"]["boundary_uncertainty_buffer_m"],12)]
+    buffers=[pilot_line.buffer(options["lez2027_pilot"]["boundary_uncertainty_buffer_m"],12)]
+    if ring1_scope:
+        checks["pilot_outside_sampling_extent_m2"] = checks.pop("lez2027_outside_lez2030_m2")
+        checks["A_union_B_vs_sampling_extent_difference_m2"] = checks.pop("A_union_B_vs_LEZ2030_difference_m2")
+        for edge in rings["report"]["rings"]["ring1"]["component_snap_edges"]:
+            line = QgsGeometry.fromPolylineXY([QgsPointXY(*p) for p in edge["coordinates_metric"]])
+            buffers.append(line.buffer(rings["report"]["routing_exclusion"]["short_join_buffer_m"], 8))
+    else:
+        buffers.append(rings["exclusion_geometry"])
     for edge in pilot_report["component_snap_edges"]:
         line=QgsGeometry.fromPolylineXY([QgsPointXY(*p) for p in edge["coordinates_metric"]])
         buffers.append(line.buffer(options["lez2027_pilot"]["join_uncertainty_buffer_m"],8))
@@ -216,6 +228,18 @@ def build(work,hanoi,context,output_dir=None,options=None):
         "coverage_limitations":options["coverage_limitations"],"notes":options["notes"]}
     result={"groups":groups,"lez2027":pilot,"lez2030":lez2030,"ring1":rings["ring1"],"ring3":rings["ring3"],"exclusion_geometry":exclusion,
             "lines":{"lez2027":pilot_line,**rings["lines"]},"report":report}
+    if ring1_scope:
+        report.update(
+            status="provisional_ring1_desktop_geometry_ready_for_candidate_generation",
+            sampling_extent="ring1",
+            official_policy_published=True,
+            zones={"A": report["zones"]["A"], "B": "Ring1 minus A", "C": "Hanoi outside Ring1"},
+            notes=options["scenario_notes"],
+        )
+        report["routing_exclusion"].update(
+            reason="uncertain_pilot_boundary_and_pilot_or_ring1_geometry_joins",
+            buffer_m=0,
+        )
     if output_dir is not None:export(result,output_dir,context)
     return result
 

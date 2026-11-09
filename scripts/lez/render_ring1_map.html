@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản đồ Vành đai 1 và tuyến khảo sát Hà Nội</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#122d29;font:15px/1.45 system-ui,sans-serif}header{background:#0d3431;color:#fff;padding:20px clamp(16px,4vw,60px)}
+.eyebrow{margin:0;color:#a4e6d0;text-transform:uppercase;font-size:12px;letter-spacing:.13em;font-weight:700}
+h1{font-size:clamp(22px,3vw,36px);margin:3px 0 4px;letter-spacing:-.02em}header p:last-child{margin:0;max-width:960px;color:#d4eae4}
+main{padding:14px clamp(10px,2vw,30px);max-width:1800px;margin:auto}.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.top strong,.tag{background:#e1eee9;padding:5px 10px;border-radius:7px;white-space:nowrap}.top strong:first-child{background:#e1e8f8;color:#294985}.special{background:#f9edcd!important;color:#654508}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,345px);gap:12px}.map,.routes{background:#fff;border:1px solid #d5ded9;border-radius:13px;overflow:hidden;min-width:0}.map{position:relative}
+#svg{display:block;width:100%;height:min(67vh,720px);min-height:430px;background:#edf4f4;touch-action:none;cursor:grab}
+#svg:active{cursor:grabbing}.toolbox{display:flex;position:absolute;top:10px;left:10px;gap:5px;flex-wrap:wrap;max-width:calc(100% - 46px)}
+button,select,input[type=search]{font:inherit;color:#173d36;background:#fff;border:1px solid #bfcfc9;border-radius:6px;min-height:34px;padding:5px 9px}
+button{cursor:pointer;font-weight:620}button:hover,button:focus-visible{background:#e5f3ee}.north{position:absolute;right:13px;top:11px;font-weight:800;text-align:center;line-height:1.1}.north span{font-size:20px}
+.scale{position:absolute;bottom:12px;left:12px;background:#ffffffeb;border-radius:5px;padding:2px 7px;font-size:12px;text-align:center}.scale i{display:block;border:solid #1f4540;border-width:0 1px 2px;height:5px}
+.legend{padding:10px 12px;display:flex;gap:5px 15px;flex-wrap:wrap;align-items:center;font-size:13px}
+.legend label{display:inline-flex;gap:4px;align-items:center}.legend input{margin:0;accent-color:#205e50}
+.swatch{width:13px;height:9px;border-radius:2px;border:1px solid var(--c);background:var(--c)}.swatch.border{height:0;border-style:dashed}
+.routes{display:flex;flex-direction:column;height:100%;max-height:calc(min(67vh,720px) + 84px)}.route-controls,.detail{padding:10px 13px}.route-controls{border-bottom:1px solid #dce5df}h2{font-size:16px;margin:0 0 7px}
+.filters{display:flex;gap:5px;align-items:center}.filters input{width:100%;min-width:0}.filters select{max-width:56%}.list{overflow:auto;min-height:150px;flex:1}
+.entry{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #e6ece8;border-radius:0;padding:7px 12px;color:#163d34;font-weight:400}
+.entry strong{display:inline-block;color:var(--route-color);margin-right:5px}.entry small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#4a625b}
+.entry[aria-pressed=true]{background:#e1f2eb}.detail{border-top:1px solid #dce5df;background:#f6faf7;font-size:13px;overflow:auto;max-height:275px}
+.detail p{margin:5px 0}.detail .road-list{color:#35544c}.detail a,footer a{color:#165d9e}.detail a{display:inline-block;margin-top:4px;font-weight:650}
+footer{margin:8px 3px 0;color:#49615a;font-size:12px}.edge{fill:none;stroke-linecap:round;stroke-linejoin:round}
+path{vector-effect:non-scaling-stroke}.zone{fill-rule:evenodd;stroke-width:1.05}
+.route{stroke-width:3.2;cursor:pointer}.route.reserve{opacity:.57;stroke-width:2.4}.route.active{stroke-width:6;opacity:1;paint-order:stroke}
+.route.special-line{stroke-dasharray:7 3}.code{paint-order:stroke;stroke:#fff;stroke-width:4;stroke-linejoin:round;font-weight:800;pointer-events:none;user-select:none}
+@media(max-width:740px){.panel{grid-template-columns:1fr}.routes{max-height:520px}#svg{height:60vh;min-height:330px}}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">Hà Nội · Rà soát trước khảo sát</p>
+<h1>Vành đai 1 và mạng tuyến xe máy</h1>
+<p id="intro"></p>
+</header>
+<main>
+<div class="top" id="overview"></div>
+<div class="panel">
+<section class="map" aria-label="Bản đồ các vùng và tuyến">
+<svg id="svg" aria-label="Bản đồ Hà Nội" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="toolbox">
+<button id="zoom-in" aria-label="Phóng to">+</button>
+<button id="zoom-out" aria-label="Thu nhỏ">−</button>
+<button id="home">Vành đai 1</button>
+<button id="whole">Toàn Hà Nội</button>
+</div>
+<div class="north" aria-label="Hướng bắc"><span>↑</span><br>Bắc</div>
+<div class="scale" id="scale"><span></span><i></i></div>
+<div class="legend" id="legend"></div>
+</section>
+<section class="routes" aria-label="Danh mục tuyến">
+<div class="route-controls">
+<h2>Tuyến khảo sát</h2>
+<div class="filters">
+<select id="set" aria-label="Bộ tuyến hiển thị"></select>
+<input id="search" type="search" placeholder="Mã hoặc tên đường" aria-label="Tìm mã hoặc tên đường">
+</div>
+</div>
+<div class="list" id="list"></div>
+<div class="detail" id="detail" aria-live="polite">Bấm một tuyến trên bản đồ hoặc danh mục để xem tên đường và điểm mốc.</div>
+</section>
+</div>
+<footer>
+<p id="scenario-note" hidden></p>
+© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Hình học kỹ thuật được dựng từ OSM và hồ sơ địa phương, chờ xác minh GIS chính thức. Bản đồ hoạt động ngoại tuyến. Các liên kết Google Maps mở ở cửa sổ riêng và chỉ gửi những điểm neo OSM khi người dùng bấm.
+</footer>
+</main>
+<script type="application/json" id="data">__MAP_DATA__</script>
+<script>
+"use strict";
+const d = JSON.parse(document.getElementById("data").textContent);
+const svg = document.getElementById("svg");
+const set = document.getElementById("set");
+const search = document.getElementById("search");
+const list = document.getElementById("list");
+const detail = document.getElementById("detail");
+const legend = document.getElementById("legend");
+const colors = {A:"#b13341", B:"#0d705f", C:"#2f55a0"};
+const fills = {A:"#fac9cb", B:"#bce4d6", C:"#e9e7d8"};
+const counts = rows => ["A","B","C"].map(zone => zone + rows.filter(route => route.zone === zone).length).join(" · ");
+const chosen = d.routes.filter(route => route.selected);
+const special = d.routes.filter(route => route.special);
+document.getElementById("intro").textContent = d.ringScope
+  ? "Vùng A là khu thí điểm LEZ 2027. Vùng B là phần Vành đai 1 còn lại. Vùng C thuộc Hà Nội, phía ngoài Vành đai 1. Bật lớp LEZ 2030 để đối chiếu bối cảnh quy hoạch."
+  : "Bản tham chiếu dùng A là khu thí điểm LEZ 2027, B là phần LEZ 2030 còn lại và C là Hà Nội ngoài LEZ 2030. Xem cột vị trí Vành đai 1 trên từng tuyến.";
+if (d.ringScope) {
+  const note = document.getElementById("scenario-note");
+  note.hidden = false;
+  note.textContent = "Kịch bản A × RC1 giả định xe máy đạt chuẩn khí thải và bỏ điều kiện giờ cấm LEZ khi xét mẫu. Kiểm tra hướng đi, cấm rẽ, tiếp cận cố định và hình học vẫn áp dụng.";
+}
+function element(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+const overview = document.getElementById("overview");
+element(overview,"strong",chosen.length + " tuyến chọn · " + counts(chosen));
+element(overview,"strong",d.routes.length + " ứng viên · " + counts(d.routes));
+if (d.ringScope) {
+  const inRing = chosen.filter(row => row.inRing1 === "inside").length;
+  const outRing = chosen.filter(row => row.inRing1 === "outside").length;
+  element(overview,"strong",inRing + " trong Vành đai 1 · " + outRing + " ngoài");
+}
+element(overview,"strong","A × RC1 · " + special.length + " ứng viên, " + special.filter(row=>row.selected).length + " được chọn","special");
+
+function s(parent, tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [name,value] of Object.entries(attributes)) node.setAttribute(name,value);
+  parent.append(node);
+  return node;
+}
+function group() { return s(svg,"g",{}); }
+function layerOption(name,color,layer,shown,border=false) {
+  const label = element(legend,"label");
+  const checkbox = element(label,"input");
+  checkbox.type = "checkbox";
+  checkbox.checked = shown;
+  const chip = element(label,"i",null,border ? "swatch border" : "swatch");
+  chip.style.setProperty("--c",color);
+  label.append(document.createTextNode(name));
+  function update(){layer.style.display = checkbox.checked ? "" : "none";}
+  checkbox.addEventListener("change",update);
+  update();
+  return checkbox;
+}
+for (const zone of [...d.zones].reverse()) {
+  const layer = group();
+  s(layer,"path",{d:zone.path,fill:fills[zone.code],stroke:colors[zone.code],class:"zone"});
+  layerOption(zone.code + " · " + zone.label,colors[zone.code],layer,true);
+}
+if (d.roads) {
+  const roadLayer = group();
+  s(roadLayer,"path",{d:d.roads,stroke:"#a4aba2","stroke-width":.8,class:"edge","stroke-opacity":.72});
+  layerOption("Đường chính OSM","#9ea7a0",roadLayer,true,true);
+}
+const lez = group();
+s(lez,"path",{d:d.lez2030,stroke:"#805390","stroke-width":1.5,"stroke-dasharray":"6 5",class:"edge"});
+layerOption("LEZ 2030","#805390",lez,false,true);
+const ring = group();
+s(ring,"path",{d:d.ring1,stroke:"#403c35","stroke-width":2.5,"stroke-dasharray":"10 4",class:"edge"});
+layerOption("Ranh giới Vành đai 1","#403c35",ring,true,true);
+if (d.uncertainty) {
+  const uncertainty = group();
+  s(uncertainty,"path",{d:d.uncertainty,stroke:"#a95d0a","stroke-width":.9,fill:"#eeaa4c","fill-opacity":.32,"fill-rule":"evenodd"});
+  layerOption("Dải bất định","#a95d0a",uncertainty,false);
+}
+if (d.pilot.length) {
+  const pilot = group();
+  const shades = {KV1:"#a3155c",KV2:"#964418",KV3:"#613694"};
+  for (const area of d.pilot) {
+    const stroke = shades[area.code];
+    const subzone = s(pilot,"g",{});
+    const path = s(subzone,"path",{d:area.path,stroke,"stroke-width":1.6,"stroke-dasharray":"4 3",class:"edge"});
+    s(path,"title",{}).textContent = area.code + " · Ranh giới dựng kỹ thuật";
+    layerOption(area.code === "KV3" ? "KV3 · giới hạn ngoài" : area.code,stroke,subzone,true,true);
+  }
+}
+const routeLayer = group();
+const labelLayer = group();
+const labels = layerOption("Mã tuyến","#435451",labelLayer,true);
+const choices = [
+  ["chosen", chosen.length + " tuyến chọn"], ["all", d.routes.length + " ứng viên"], ["special","A × RC1"],
+];
+for (const [value,label] of choices) element(set,"option",label).value=value;
+set.value = "chosen";
+let active = null;
+const routeEntries = new Map();
+for (const route of d.routes) {
+  const path = s(routeLayer,"path",{d:route.path,stroke:colors[route.zone],
+    class:"edge route" + (route.selected ? "" : " reserve") + (route.special ? " special-line" : "")});
+  s(path,"title",{}).textContent = route.id + " · " + route.streets.slice(0,4).join(" → ");
+  path.addEventListener("click",()=>{ if (!moved) pick(route,false); });
+  const label = s(labelLayer,"text",{x:route.center[0],y:route.center[1],fill:colors[route.zone],class:"code","text-anchor":"middle"});
+  label.textContent = route.id;
+  routeEntries.set(route.id,{path,label});
+}
+function simplifyName(value) {
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+}
+function matches(route) {
+  const needle = simplifyName(search.value.trim());
+  return (set.value === "all" || (set.value === "chosen" && route.selected) || (set.value === "special" && route.special))
+    && simplifyName(route.id + " " + route.streets.join(" ")).includes(needle);
+}
+function refresh() {
+  if (active && !matches(active)) active = null;
+  list.replaceChildren();
+  for (const route of d.routes) {
+    const visible = matches(route);
+    const {path,label} = routeEntries.get(route.id);
+    path.style.display = label.style.display = visible ? "" : "none";
+    path.classList.toggle("active",visible && route === active);
+    if (!visible) continue;
+    const button = element(list,"button",null,"entry");
+    button.style.setProperty("--route-color",colors[route.zone]);
+    button.setAttribute("aria-pressed",String(route === active));
+    element(button,"strong",route.id);
+    button.append(document.createTextNode(route.rc + " · " + route.km.toLocaleString("vi-VN") + " km" + (route.special ? " · A × RC1" : "")));
+    element(button,"small",route.streets.slice(0,4).join(" → ") || "Chưa có tên đường trong dữ liệu tuyến");
+    button.addEventListener("click",()=>pick(route,true));
+  }
+  if (!list.childElementCount) element(list,"div","Không có tuyến phù hợp bộ lọc.","route-controls");
+  if (!active) detail.textContent = "Bấm một tuyến trên bản đồ hoặc danh mục để xem tên đường và điểm mốc.";
+}
+const locationNames = {inside:"Trong",outside:"Ngoài",crossing:"Cắt qua"};
+function pick(route,focus) {
+  active = route;
+  refresh();
+  detail.replaceChildren();
+  element(detail,"h2",route.id + " · " + route.rc + " · " + (route.selected ? "Đã chọn" : "Ứng viên"));
+  element(detail,"p",locationNames[route.inRing1] + " Vành đai 1 · " + (locationNames[route.inLEZ2030] || "Chưa phân loại trong") + " LEZ 2030.");
+  if (route.special) {
+    element(detail,"p","A × RC1 theo kịch bản nghiên cứu · " + (route.shareRC1 * 100).toLocaleString("vi-VN",{maximumFractionDigits:1}) + "% chiều dài RC1.");
+    if (d.ringScope) element(detail,"p","Giả định riêng khi xét mẫu A × RC1: bỏ điều kiện giờ cấm của LEZ và coi xe máy đạt chuẩn khí thải. Các điều kiện lưu thông thực tế phải kiểm theo biển báo, hồ sơ và thời điểm khảo sát.");
+  }
+  element(detail,"p",route.streets.join(" → ") || "Chưa có tên đường trong dữ liệu tuyến","road-list");
+  if (route.directions) {
+    const link = element(detail,"a","Mở các mốc trong Google Maps ↗");
+    link.href = route.directions;
+    link.target = "_blank";
+    link.rel = "noopener";
+    element(detail,"p","Google có thể gợi ý đường khác giữa các mốc. Chuỗi đoạn OSM vẫn là dữ liệu của tuyến trên bản đồ.");
+  }
+  if (focus) fit(route.bounds,1.8);
+}
+set.addEventListener("change",refresh);
+search.addEventListener("input",refresh);
+
+let view, gesture = null, moved = false;
+function adjust(box) {
+  view = box;
+  svg.setAttribute("viewBox",box.join(" "));
+  const ratio = Math.min(svg.clientWidth / box[2],svg.clientHeight / box[3]);
+  const font = 12 / ratio;
+  const showAll = box[2] < 30000;
+  for (const route of d.routes) {
+    const label = routeEntries.get(route.id).label;
+    label.setAttribute("font-size",font);
+    label.style.strokeWidth = 3 / ratio;
+    label.setAttribute("visibility",showAll || route === active ? "visible" : "hidden");
+  }
+  const scale = document.getElementById("scale");
+  const metres = [50,100,200,500,1000,2000,5000,10000,20000].filter(x=>x*ratio<120).at(-1) || 50;
+  scale.querySelector("span").textContent = metres >= 1000 ? (metres/1000) + " km" : metres + " m";
+  scale.querySelector("i").style.width = Math.min(120,metres*ratio) + "px";
+}
+function fit(box,pad) {
+  const width = Math.max(box[2] * pad,450);
+  const height = Math.max(box[3] * pad,450);
+  adjust([box[0] + (box[2] - width)/2,box[1] + (box[3] - height)/2,width,height]);
+}
+function zoom(factor,x,y) {
+  const [left,top,width,height] = view;
+  if (width*factor < 320 || width*factor > 260000) return;
+  const cx = x ?? left + width/2;
+  const cy = y ?? top + height/2;
+  adjust([cx + (left-cx)*factor,cy + (top-cy)*factor,width*factor,height*factor]);
+}
+document.getElementById("home").onclick = ()=>fit(d.inner,1.19);
+document.getElementById("whole").onclick = ()=>fit(d.hanoi,1.1);
+document.getElementById("zoom-in").onclick = ()=>zoom(.74);
+document.getElementById("zoom-out").onclick = ()=>zoom(1/.74);
+svg.addEventListener("wheel",event=>{
+  event.preventDefault();
+  const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  zoom(event.deltaY>0 ? 1.18 : 1/1.18,point.x,point.y);
+},{passive:false});
+svg.addEventListener("pointerdown",event=>{
+  if (!event.isPrimary || event.button !== 0) return;
+  const ctm = svg.getScreenCTM();
+  gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,scale:ctm.a,view:[...view]};
+  moved = false;
+});
+svg.addEventListener("pointermove",event=>{
+  if (!gesture || event.pointerId !== gesture.id) return;
+  const dx = event.clientX-gesture.x, dy=event.clientY-gesture.y;
+  if (!moved && Math.hypot(dx,dy)<4) return;
+  if (!moved) svg.setPointerCapture(event.pointerId);
+  moved = true;
+  const [x,y,width,height] = gesture.view;
+  adjust([x-dx/gesture.scale,y-dy/gesture.scale,width,height]);
+});
+function stop(){gesture=null;}
+svg.addEventListener("pointerup",stop);
+svg.addEventListener("pointercancel",stop);
+svg.addEventListener("pointerleave",event=>{if (!svg.hasPointerCapture(event.pointerId)) stop();});
+window.addEventListener("resize",()=>adjust(view));
+refresh();
+fit(d.inner,1.19);
+</script>
+</body>
+</html>

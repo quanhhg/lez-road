@@ -57,7 +57,7 @@ def preflight(work=WORK):
             'selection_quota':options['selection_quota'],'matrix_cells':12,
             'snapshot_utc':options['source_snapshot_utc'],'network_calls':0,
             'normalization_directory':relative(directory,work),'qgis_runtime':kernel_spec()['argv'][0],
-            'zone_basis':'LEZ2027_pilot_and_LEZ2030_policy_first',
+            'zone_basis':options.get('scope', 'LEZ2027_pilot_and_LEZ2030_policy_first'),
             'legacy_normalization_role':'Hanoi_source_and_supplemental_audit_only',
             'target_reallocation':options.get('target_reallocation'),
             'routing_unavailable_cells':options.get('routing_unavailable_cells',[])}
@@ -165,6 +165,10 @@ def build_candidates(work,directory,options,context,crs,overlay):
     network,meta,geometry,coords,matrix,overlay_report,domain_matrix=overlay
     def progress(route_id,count,accepted,reasons):event('routes','Đã xét ứng viên',route_id=route_id,created=count,accepted=accepted,reasons=reasons)
     routes,failed,pairs=generate(network,meta,coords,options['targets'],options['route_design'],progress)
+    if options.get('scope') == 'LEZ2027_A_RING1_minus_A_B_outside_RING1_C':
+        for route in routes:
+            share = route['reference_inside_length_fraction']
+            route['lez2030_group'] = 'inside' if share >= 1 - 1e-8 else 'outside' if share <= 1e-8 else 'crossing'
     building=directory/'.candidate_routes.building.gpkg';building.unlink(missing_ok=True)
     fields=[('route_id','str'),('group','str'),('stratum_id','str'),('sampling_zone','str'),('lez2027_group','str'),('lez2030_group','str'),('policy_version','str'),('survey_date','str'),('lez_status_at_survey','str'),('rc_target','str'),('length_m','float'),('target_cell_fraction','float'),('reference_inside_length_fraction','float'),('status','str')]
     anchor_rows=[];sample=Counter();unique_sample=Counter();walk_rows=[];used=set()
@@ -291,16 +295,18 @@ def execute(work=WORK,force=False):
             directory.mkdir(parents=True,exist_ok=True);started=now();timer=time.monotonic()
             context=initialize(work);crs=json.loads((work/'data/hanoi_tiles/tile_project.json').read_text())['metric_crs']
             hanoi=read_polygon(source/'sampling_zones.gpkg',crs,context,'hanoi')
-            event('abc','Đang dựng A theo LEZ 2027, B theo LEZ 2030 trừ A, C ngoài LEZ 2030')
+            event('abc','Đang dựng ranh giới A/B/C theo cấu hình', scope=options.get('scope'))
             policy=build_policy_regions(work,hanoi,context,output_dir=directory,options=policy_options)
-            zones=policy['groups'];inside=policy['lez2030'];reference=policy['lez2030']
+            zones = policy['groups']
+            reference = policy['lez2030']
+            inside = policy['ring1'].intersection(hanoi) if policy_options.get('sampling_extent') == 'ring1' else reference
             boundary=policy['report'];uncertainty=policy['exclusion_geometry']
             # Publish fresh policy scopes; legacy population/activity adjustments
             # are never copied into the current LEZ-first classification layers.
             scope_path=directory/'sampling_zones.gpkg'
             scope_path.unlink(missing_ok=True)
             scopes={'hanoi':hanoi,'sampling_inside':inside,'sampling_outside':zones['C'],
-                    'reference_lez_2030':inside,'lez2027':policy['lez2027'],'lez2030':inside}
+                    'reference_lez_2030':reference,'lez2027':policy['lez2027'],'lez2030':reference}
             for layer_name,geometry in scopes.items():
                 with sink(scope_path,layer_name,[('scope','str'),('policy_version','str'),('official_gis_verified','bool')],QgsWkbTypes.MultiPolygon,crs,context) as out:
                     shape=type(geometry)(geometry);shape.convertToMultiType()
@@ -342,7 +348,7 @@ def execute(work=WORK,force=False):
                             legacy_strata_count=15,legacy_strata_role='supplemental_audit_only',abc_strata_count=3,**fine)
             result={'status':'geometry_quota_achieved_pending_validation' if candidates['geometry_quota_achieved'] else 'candidate_quota_incomplete',
                     'method_version':options['method_version'],'policy_version':options['policy_version'],
-                    'scope':'LEZ2027_A_LEZ2030_minus_A_B_outside_LEZ2030_C',
+                    'scope':options.get('scope', 'LEZ2027_A_LEZ2030_minus_A_B_outside_LEZ2030_C'),
                     'started_at':started,'finished_at':now(),'elapsed_seconds':time.monotonic()-timer,
                     'boundary':boundary,'overlay':overlay[5],'candidates':candidates,'raw_osm_modified':False,'network_calls':0,'cache_hit':False,
                     'paths':{'directory':relative(directory,work),'zones':relative(directory/'sampling_zones.gpkg',work),

@@ -227,7 +227,7 @@ def _native_checks(payload):
                          'unique_source_arcs_checked': len(wanted_arcs), 'unique_source_parts_checked': len(wanted_parts),
                          'G1_OSM_passed': True, 'G2_actual_graph_passed': True, 'G3_actual_geometry_passed': True, 'uncertain_ring_alignment_avoided_on_all_routes': True,
                          'legal_motorcycle_permission_verified': False, 'field_gates_verified': False,
-                         'official_gis_verified': False, 'scope': 'LEZ2027_A_LEZ2030_minus_A_B_outside_LEZ2030_C',
+                         'official_gis_verified': False, 'scope': options.get('scope', 'LEZ2027_A_LEZ2030_minus_A_B_outside_LEZ2030_C'),
                          'snapshot_utc': graph.data['snapshot_utc'], 'metric_crs': crs,
                          'polygon_buffer_tolerance_m': 0.001, 'maximum_allowed_outside_length_m': 0.02,
                          'max_source_graph_geometry_length_error_m': max_length_error,

@@ -45,8 +45,10 @@ def preflight_selection(work=WORK):
     options = configuration(work)
     path = input_path(work, options.get('parent_report', 'reports/sampling/latest_sampling_2030.json'))
     report = json.loads(path.read_text())
-    if options.get('zone_basis') == 'LEZ_first' and report.get('policy_version') != options.get('policy_version'):
+    if options.get('zone_basis') in {'LEZ_first', 'ring1_pilot'} and report.get('policy_version') != options.get('policy_version'):
         raise ValueError('Candidate and selection policy versions differ')
+    if options.get('zone_basis') == 'ring1_pilot' and report.get('scope') != options.get('scope'):
+        raise ValueError('Candidate and selection Ring 1 scopes differ')
     directory = input_path(work, report['paths']['directory'])
     manifest = json.loads((directory / 'manifest.json').read_text())
     if not cached_manifest(directory, manifest['fingerprint']):
@@ -253,7 +255,7 @@ def run_selection(work=WORK, force=False, progress=print):
             checklist=[]
             for row in chosen_rows:
                 checklist.append({'route_id':row['route_id'],'group':row['group'],'stratum_id':row['stratum_id'],'sampling_zone':row['sampling_zone'],
-                                  'lez2027_group':row.get('lez2027_group','unknown'),'lez2030_group':row['group'],'policy_version':row['policy_version'],
+                                  'lez2027_group':row.get('lez2027_group','unknown'),'lez2030_group':row['lez2030_group'],'policy_version':row['policy_version'],
                                   'survey_date':row['survey_date'],'lez_status_at_survey':row['lez_status_at_survey'],
                                   'length_km':float(row['length_m'])/1000,'G1_motorcycle_permission':'survey_required',
                                   'G2_continuity_direction_turns':'passed_on_source_graph_verify_changes',
@@ -410,8 +412,12 @@ def export_geometry(work,directory):
     extent=hanoi.extent();extent.scale(1.06);settings.setExtent(extent);settings.setOutputSize(QSize(1330,820));settings.setBackgroundColor(QColor('white'))
     job=QgsMapRendererParallelJob(settings);job.start();job.waitForFinished()
     image=QImage(1400,1060,QImage.Format.Format_ARGB32);image.fill(QColor('white'));painter=QPainter(image)
-    painter.setPen(QColor('#203e55'));painter.setFont(QFont('Arial',22,QFont.Weight.Bold));painter.drawText(40,50,'30 TUYẾN DỰ KIẾN ĐI KHẢO SÁT · LEZ 2030')
-    painter.setFont(QFont('Arial',12));painter.drawText(40,86,'18 trong LEZ (10 A + 8 B) / 12 ngoài LEZ · 60 ứng viên: 20 A + 20 B + 20 C · chưa đo thực địa')
+    ring1_scope = configuration(work).get('zone_basis') == 'ring1_pilot'
+    scope_label = 'VÀNH ĐAI 1' if ring1_scope else 'LEZ 2030'
+    painter.setPen(QColor('#203e55'));painter.setFont(QFont('Arial',22,QFont.Weight.Bold))
+    painter.drawText(40,50,f'30 TUYẾN DỰ KIẾN ĐI KHẢO SÁT · {scope_label}')
+    painter.setFont(QFont('Arial',12))
+    painter.drawText(40,86,f'18 trong (10 A + 8 B) / 12 ngoài {scope_label} · 60 ứng viên · chưa đo thực địa')
     painter.drawImage(35,115,job.renderedImage());painter.setFont(QFont('Arial',12))
     painter.fillRect(45,953,25,15,QColor('#166ea7'));painter.drawText(85,966,'18 tuyến trong (10 A + 8 B)')
     painter.fillRect(330,953,25,15,QColor('#188160'));painter.drawText(370,966,'12 tuyến ngoài')
