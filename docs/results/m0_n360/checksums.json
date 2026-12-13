@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "metric_summary.csv": "5ae593b1ab7edc358fe4d96b8f4755587b25d2246bd734f0648b767c567c633a",
+    "protocol.json": "cfbd3371147b93388c14f6d0cda3ea76bf3a3017d9fd424a0d9febb7eda77fc8",
+    "provenance.json": "4164c147fc106b0067e0f2ce51e84f55c64abaa3605c665427bbf8367c6562a5",
+    "random_sets.csv": "3f9582252cec638ed94b527fb400b85c9f42b17f11218f093e1f760743c02e74",
+    "route_frequency.csv": "a94597f563d77f885209d6be50cb1349b62caa6d88192261b4bceecd1bdf0e2a",
+    "summary.json": "5acef69d3e5b18118db8d72f63943606b162c7bef6cf711bdc4c81301ab1672e"
+  }
+}

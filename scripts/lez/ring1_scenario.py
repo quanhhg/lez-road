@@ -46,14 +46,15 @@ def prepare(work, scenario):
                  "data/raw/legal", "data/raw/research", "data/hanoi_tiles/tile_project.json"):
         link_input(work / name, scenario / name)
 
-    sampling = read(work / "config/sampling_abc.json")
+    baseline = work / "config/baselines/N60"
+    sampling = read(baseline / "sampling_abc.json")
     normalization_path = input_path(work, sampling["normalization_report"])
     normalization = read(normalization_path)
     normal_dir = input_path(work, normalization["paths"]["directory"])
     link_input(normal_dir, scenario / normalization["paths"]["directory"].removeprefix("work/"))
     link_input(normalization_path, scenario / sampling["normalization_report"])
 
-    policy = read(input_path(work, sampling["policy_config"]))
+    policy = read(baseline / "lez_policy.json")
     for name in ("network_path", "graph_path"):
         link_input(input_path(work, sampling[name]), scenario / sampling[name])
     ring = read(work / "config/ring_boundaries.json")
@@ -88,7 +89,7 @@ def prepare(work, scenario):
     )
     for target in sampling["targets"]:
         target["policy_version"] = POLICY
-    selection = read(work / "config/selection_30.json")
+    selection = read(baseline / "selection_30.json")
     selection.update(method_version="ABC_LEZ2027_RING1_pre_survey_C1_C7_v1",
                      scope=SCOPE, zone_basis="ring1_pilot", policy_version=POLICY)
     for name, data in (("lez_policy", policy), ("sampling_abc", sampling), ("selection_30", selection)):

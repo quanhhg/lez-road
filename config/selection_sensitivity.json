@@ -15,7 +15,7 @@
   "random_seed": 20261007,
   "single_route_unavailability": "each_of_the_30_baseline_routes",
   "quota_infeasibility_diagnostic": true,
-  "normalization_fit_population": "all_60_candidates_in_each_scenario",
+  "normalization_fit_population": "all_candidates_in_each_scenario",
   "zscore_ddof": 0,
   "constant_X_tolerance": 1e-12,
   "notes": [

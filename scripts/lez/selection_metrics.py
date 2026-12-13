@@ -281,7 +281,7 @@ def load_data(work, report, options):
             'overlaps': overlaps, 'corridors': corridors, 'part_sets': part_sets,
             'parts': parts, 'part_cells': part_cells, 'masks': masks,
             'domain_vectors': domain_vectors, 'domain_lengths': domain_lengths,
-            'normalization': {'method': 'fixed_minmax_on_all_60_candidates',
+            'normalization': {'method': f'fixed_minmax_on_all_{len(walks)}_candidates',
                 'raw_min': dict(zip(raw_names, minimum.tolist())),
                 'raw_max': dict(zip(raw_names, maximum.tolist())),
                 'active_features': active, 'excluded_incomplete': ['lanes', 'maxspeed'] if complete_only else [],
@@ -379,6 +379,33 @@ def _strata_fit(missing, availability, slots):
     return False
 
 
+def index_quotas(data, options):
+    """Precompute capacities only for a one-to-one mapping of buckets to strata.
+
+    Each call owns its index. Rebuild after scenario exclusions. The generic
+    look-ahead still handles mixed zones, mandatory cells and extra quotas.
+    """
+    buckets = quota_buckets(options)
+    required = set(options['required_strata'])
+    if options.get('required_material_cells') or options.get('mandatory_cells'):
+        return data
+    positive = {k:v for k,v in buckets.items() if v['count']}
+    if (len(positive) != len(required)
+            or any(not v['zones'] or len(v['zones']) != 1 for v in positive.values())
+            or {v['zones'][0] for v in positive.values()} != required):
+        return data
+    features = data['features']
+    available = data.get('eligible_indices')
+    keys = [quota_bucket(row, options) for row in features]
+    if any(k not in positive or row['stratum_id'] != positive[k]['zones'][0]
+           for k,row in zip(keys,features)):
+        return data
+    limits = {k:v['count'] for k,v in positive.items()}
+    capacity = Counter(keys[i] for i in (available if available is not None else range(len(keys))))
+    ok = all(capacity[k] >= n for k,n in limits.items())
+    return dict(data, _fixed_quota=(options, required, keys, limits, ok))
+
+
 def feasible_add(data, selected, candidate, quota, required, options=None):
     options = options or {'quota': quota}
     allowed = data.get('eligible_indices')
@@ -387,6 +414,11 @@ def feasible_add(data, selected, candidate, quota, required, options=None):
     trial = selected + [candidate]
     if len(set(trial)) != len(trial):
         return False
+    fixed = data.get('_fixed_quota')
+    if fixed and fixed[0] is options and fixed[1] == required and quota == options['quota']:
+        _, _, keys, limits, ok = fixed
+        counts = Counter(keys[i] for i in trial)
+        return ok and all(n <= limits[k] for k,n in counts.items())
     buckets = quota_buckets(options)
     counts = Counter(quota_bucket(data['features'][i], options) for i in trial)
     slots = {name: bucket['count'] - counts[name] for name, bucket in buckets.items()}
@@ -531,6 +563,7 @@ def greedy(data, options, seed):
 
 
 def select(data, options):
+    data = index_quotas(data, options)
     allowed = data.get('eligible_indices', set(range(len(data['features']))))
     inside = [i for i,r in enumerate(data['features']) if r['group'] == 'inside' and i in allowed]
     outside = [i for i,r in enumerate(data['features']) if r['group'] == 'outside' and i in allowed]

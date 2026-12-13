@@ -1,6 +1,6 @@
 {
   "route_id": "DIAG_A_RC1",
-  "label": "A × RC1, phương án thử thay A17",
+  "label": "Đối chứng N60, thử thay A17 bằng A × RC1",
   "network_bundle": "38c5e7c40a1e823cc0c0",
   "source_snapshot_utc": "2026-10-01T00:00:00Z",
   "policy_version": "LEZ2027_2030_LEZ_FIRST_v1",

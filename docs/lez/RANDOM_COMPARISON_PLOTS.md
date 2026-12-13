@@ -17,9 +17,10 @@ Notebook không import QGIS, không gọi Overpass, không bốc mẫu và khôn
 |---|---|---|
 | `"auto"` | M0 tại máy nếu có con trỏ; nếu không có mới đọc bản công bố | Mặc định |
 | `"latest"` | `work/reports/selection/latest_random_baseline.json` và bundle được trỏ tới | Xem lượt M0 tại máy |
-| `"published"` | `work/docs/results/m0_2026_11_02` | Đọc bản công bố cố định ngay sau clone; có nhãn lịch sử |
+| `"published"` | `work/docs/results/m0_n360` | Đọc trực tiếp bản lưu N360 |
+| `"published_n60"` | `work/docs/results/m0_2026_11_02` | Chỉ để so sánh với bộ N60 cũ |
 
-Module kiểm hash bundle/bản công bố, số bộ, các cột, quota và chỉ tiêu D so với báo cáo. Với nguồn tại máy, nếu có báo cáo chọn 30 hiện hành thì phải khớp bộ 30 của M0. Con trỏ tồn tại nhưng nguồn hỏng hoặc bộ 30 đã đổi sẽ báo lỗi, không tự chuyển sang bản cũ. Muốn xem lịch sử phải chọn `"published"` rõ ràng.
+Module kiểm hash bundle/bản công bố, số bộ, các cột, quota và chỉ tiêu D so với báo cáo. Với nguồn tại máy, nếu có báo cáo chọn 30 hiện hành thì phải khớp bộ 30 của M0. Con trỏ tồn tại nhưng nguồn hỏng hoặc bộ 30 đã đổi sẽ báo lỗi, không tự chuyển sang bản cũ. Chọn `"published_n60"` để xem N60.
 
 Đây là kiểm tra tính nhất quán của **kết quả dùng để vẽ**, không tái kiểm toàn bộ nguồn GIS, quyền lưu thông hoặc mọi cặp trùng hành lang. Bản công bố giữ thiết kế A10/B8/C12, seed và các điều kiện của lượt M0 gốc. Xem [protocol M0](RANDOM_BASELINE.md).
 

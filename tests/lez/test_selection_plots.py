@@ -50,9 +50,16 @@ class SelectionPlotTests(unittest.TestCase):
         result = plots.describe_comparison(data)
         self.assertEqual(data.source, 'published')
         self.assertEqual(result['random_sets'], 1000)
-        self.assertAlmostEqual(result['baseline_D'], 0.36518658692754424)
+        self.assertAlmostEqual(result['baseline_D'], 0.08295409629909459)
         self.assertEqual(result['no_higher_D_count'], 0)
         self.assertEqual(result['higher_D_count'], 1000)
+
+    def test_n60_requires_explicit_historical_source(self):
+        shutil.copytree(WORK / plots.N60_REFERENCE, self.work / plots.N60_REFERENCE)
+        old = plots.load_comparison(self.work, 'published_n60')
+        self.assertAlmostEqual(plots.describe_comparison(old)['baseline_D'], 0.36518658692754424)
+        self.assertNotEqual(plots.load_comparison(self.work).report['baseline_selected_ids'],
+                            old.report['baseline_selected_ids'])
 
     def test_auto_prefers_latest_but_does_not_hide_corruption(self):
         directory, _, _ = self.make_latest()
@@ -69,7 +76,9 @@ class SelectionPlotTests(unittest.TestCase):
 
     def test_checksum_valid_but_wrong_quota_is_rejected(self):
         p = self.snapshot / 'random_sets.csv'
-        p.write_text(p.read_text().replace('A01|A03|', 'A01|A01|', 1))
+        text = p.read_text()
+        first, second = text.splitlines()[1].split(',')[2].split('|')[:2]
+        p.write_text(text.replace(first + '|' + second + '|', (first + '|') * 2, 1))
         sums = json.loads((self.snapshot / 'checksums.json').read_text())
         sums['files']['random_sets.csv'] = file_hash(p)
         (self.snapshot / 'checksums.json').write_text(json.dumps(sums))

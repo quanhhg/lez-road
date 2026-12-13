@@ -1,6 +1,8 @@
 # Bằng chứng, cập nhật thuộc tính và chọn lại tuyến
 
-Mở `work/notebooks/07_field_workflow.ipynb`. `field_workflow.prepare(WORK)` tạo một chiến dịch có phiên bản tại `work/data/processed/field_workflow/<hash>`, gắn đúng nguồn 60/30. Chạy lại không xóa ledger đã nhập. Registry của 60 ứng viên cho phép kiểm cả tuyến dự phòng.
+**[Bộ khảo sát N360](CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
+
+Mở `work/notebooks/07_field_workflow.ipynb`. `field_workflow.prepare(WORK)` tạo một chiến dịch có phiên bản tại `work/data/processed/field_workflow/<hash>`, gắn đúng nguồn 360/30. Chạy lại không xóa ledger đã nhập. Registry của 360 ứng viên cho phép kiểm cả tuyến dự phòng.
 
 | Tệp | Dùng để |
 |---|---|
@@ -34,7 +36,7 @@ plan = field.build_update_plan(directory)
 revision = survey_revision.run(directory, WORK)
 ```
 
-Revision tính làn/tốc độ theo chiều dài các phần đã đi, giữ OSM/mô hình riêng, áp C6 đủ chứng cứ và dựng lại X trên cả 60. Dùng cùng weighted greedy + nhiều seed + swap C1–C7; loại G failed/C6=0/xung đột hình học/chiều/rẽ khỏi khả dụng. Tính lại toàn tập ma trận/D/độ phủ/overlap/đa dạng, giữ A10/B8/C12. Không đủ ứng viên thì `quota_infeasible_after_field_evidence`.
+Revision tính làn/tốc độ theo chiều dài các phần đã đi, giữ OSM/mô hình riêng, áp C6 đủ chứng cứ và dựng lại X trên cả 360. Dùng cùng weighted greedy + nhiều seed + swap C1–C7; loại G failed/C6=0/xung đột hình học/chiều/rẽ khỏi khả dụng. Tính lại toàn tập ma trận/D/độ phủ/overlap/đa dạng, giữ A10/B8/C12. Không đủ ứng viên thì `quota_infeasible_after_field_evidence`.
 
 Nguồn OSM, graph và hình học gốc không bị sửa. Sai chiều/rẽ/hình học được chặn đến khi có graph mới được kiểm; mô tả tự do không đủ để tự vẽ đường hay suy hạn chế rẽ mới. Thuộc tính đo nằm trong bundle `survey_revision/<hash>`, gồm overlay, bằng chứng từng phần, tuyến bị chặn, bộ chọn mới và lịch sử thuật toán.
 

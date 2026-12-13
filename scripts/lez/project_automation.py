@@ -10,7 +10,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = 'lez'
 from .common import WORK, atomic_json, file_hash, input_path, now, relative
-VERSION='LEZ_FIRST_AUTOMATION_v5_T5'
+VERSION='LEZ_FIRST_AUTOMATION_v6_active_pool'
 REPORT='reports/automation/latest_project_automation.json'
 
 
@@ -46,10 +46,25 @@ def preflight(work=WORK):
         states=Counter(r['status'] for r in csv.DictReader(stream) if r['status']!='split')
     if set(states)!={'done'}:raise ValueError('OSM source tiles are not all completed: '+str(states))
     result=sampling_preflight(work)
-    trip=load_config(work);field_config(work);instructions_configuration(work)
+    trip=load_config(work)
+    field=field_config(work)
+    directions=instructions_configuration(work)
+    default="reports/selection/latest_selection_30.json"
+    if (field["selection_report"] != default or directions["selection_report"] != default
+            or trip.get("selection_report",default) != default
+            or sampling["candidate_quota"] != selection["pool_quota"]
+            or field["sampling_report"] != selection["parent_report"]):
+        raise ValueError("Inconsistent sampling, selection, field, GPS or directions sources")
     survey=survey_configuration(work)
     sensitivity=sensitivity_protocol(work)
-    return dict(result,status='ready',method_version=VERSION,source_tile_states=dict(states),
+    pin=selection.get('approved_selection')
+    if pin and (policy.get('candidate_quota') != sampling['candidate_quota']
+                or len(set(pin['route_ids'])) != len(pin['route_ids'])
+                or Counter(i[0] for i in pin['route_ids']) !=
+                {q['sampling_zones'][0]:q['count'] for q in selection['intersection_quota']}
+                or field['quota'] != {q['name']:q['count'] for q in selection['intersection_quota']}):
+        raise ValueError("Pinned campaign quota differs from the policy or selection configuration")
+    return dict(result,approved_campaign=pin['name'] if pin else None,status='ready',method_version=VERSION,source_tile_states=dict(states),
                 policy_version=policy['policy_version'],raw_source_audit=relative(work/'reports/overpass/completion_audit.json',work),
                 raw_osm_modified=False,driving_cycle_constructed=False,
                 operating_metrics_version=trip.get('operating_metrics',{}).get('version'),
@@ -69,6 +84,8 @@ def maps_cached(work):
     path=work/'maps/routes/route_maps_manifest.json'
     try:
         m=json.loads(path.read_text())
+        pool = json.loads((work/'config/selection_30.json').read_text())
+        if {e['total'] for e in m['exports']} != {30,sum(pool['pool_quota'].values())}:return False
         if m.get('scope')!='LEZ2027_A_LEZ2030_minus_A_B_outside_LEZ2030_C':return False
         if any(not Path(p).is_file() or file_hash(p)!=h for p,h in m['source_hashes'].items()):return False
         return all((path.parent/n).is_file() and file_hash(path.parent/n)==h
@@ -119,7 +136,10 @@ def run(work=WORK, *, force=False, progress=print, observations=None, input_dir=
         report['elapsed_seconds']=time.monotonic()-timer;atomic_json(work/REPORT,report)
         return value
     try:
-        pool=step('sampling_60',lambda:run_sampling(work,force=force,progress=progress))
+        size=sum(check['candidate_quota'].values())
+        pool=step(f'sampling_{size}',lambda:run_sampling(work,force=force,progress=progress))
+        if pool['candidates']['created_routes'] != size:
+            raise ValueError('Generated candidate count differs from the sampling configuration')
         if not pool['candidates']['geometry_quota_achieved']:
             raise ValueError('Candidate quota incomplete; inspect failed_targets before selection')
         selected=step('selection_30',lambda:run_selection(work,force=force,progress=progress))
@@ -164,6 +184,16 @@ def run(work=WORK, *, force=False, progress=print, observations=None, input_dir=
         if coverage['status'] != 'coverage_targets_met_pending_T6': report['pending'].append('survey_coverage_incomplete')
         if revision.get('surveyed_set_locked') and trips.get('trips_with_valid_speed_intervals',0)>0:
             report['status']='automated_processing_complete_pending_evidence_QA_review'
+        if check.get('approved_campaign') and not revision.get('surveyed_set_locked'):
+            from .verify_campaign import verify_campaign
+            from .common import publish_link
+            report['active_step']='campaign_consistency'
+            report['campaign_check']=verify_campaign(work, automation=report)
+            publish_link(work, 'candidate_routes_2030.gpkg', work/'data/processed/candidate_routes_abc.gpkg')
+            publish_link(work, 'current_survey', directory)
+            publish_link(work, 'current_selection', input_path(work, selected['paths']['directory']))
+            publish_link(work, 'current_trip_corridors', Path(report['steps']['directed_trip_corridors']['directory']))
+            report['active_step']=None
         atomic_json(work/REPORT,report);return report
     except BaseException as exc:
         report.update(status='interrupted' if isinstance(exc,KeyboardInterrupt) else 'failed',error=str(exc),

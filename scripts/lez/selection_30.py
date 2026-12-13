@@ -1,4 +1,4 @@
-"""Select 18/12 proposed routes from the 20A/20B/20C pool before field survey."""
+"""Select 18/12 proposed routes from the active ABC pool before field survey."""
 from __future__ import annotations
 
 if __package__ in (None, ''):
@@ -23,8 +23,10 @@ def configuration(work):
     options = json.loads((Path(work) / 'config/selection_30.json').read_text())
     if options['quota'] != {'inside': 18, 'outside': 12}:
         raise ValueError('Baseline quota must be the user-selected 18 inside / 12 outside')
-    if options.get('pool_quota') != {'A': 20, 'B': 20, 'C': 20} or options['required_strata'] != ['A', 'B', 'C']:
-        raise ValueError('Candidate design must contain 20 routes in each of A/B/C')
+    sampling = json.loads(input_path(work, options['sampling_config']).read_text())
+    if (options.get('pool_quota') != sampling['candidate_quota']
+            or options['required_strata'] != ['A', 'B', 'C']):
+        raise ValueError('Sampling and selection quotas disagree')
     from .selection_metrics import quota_buckets
     buckets = quota_buckets(options)
     if buckets.get('A_inside', {}).get('count') != 10 or buckets.get('B_inside', {}).get('count') != 8 or buckets.get('C_outside', {}).get('count') != 12 or buckets['inside_remaining']['count'] != 0 or buckets['outside_remaining']['count'] != 0:
@@ -52,13 +54,13 @@ def preflight_selection(work=WORK):
     directory = input_path(work, report['paths']['directory'])
     manifest = json.loads((directory / 'manifest.json').read_text())
     if not cached_manifest(directory, manifest['fingerprint']):
-        raise ValueError('The parent 60-route bundle is incomplete or has changed')
+        raise ValueError('The parent candidate bundle is incomplete or has changed')
     candidates = json.loads((directory / 'candidate_walks.json').read_text())
     ids = [r['route_id'] for r in candidates]
     counts = {g: sum(r['group'] == g for r in candidates) for g in options['quota']}
     zone_counts = {zone: sum(r.get('sampling_zone') == zone for r in candidates) for zone in options['pool_quota']}
-    if len(ids) != 60 or len(set(ids)) != 60 or zone_counts != options['pool_quota']:
-        raise ValueError('Expected an immutable, distinct 20A/20B/20C pool of 60 routes')
+    if len(ids) != len(set(ids)) or len(ids) != sum(options["pool_quota"].values()) or zone_counts != options['pool_quota']:
+        raise ValueError('Expected distinct routes satisfying the configured quotas')
     if any(r.get('sampling_zone') != r['stratum_id'] or r['group'] not in options['quota'] for r in candidates):
         raise ValueError('ABC sampling zone and explicit LEZ group are required on every route')
     from .selection_metrics import quota_bucket, quota_buckets
@@ -91,6 +93,16 @@ def preflight_selection(work=WORK):
             'research_scope_only':True, 'snapshot_utc':sampling['source_snapshot_utc']}
 
 
+def verify_approved(options, walks, value):
+    """Never silently replace a pinned research cohort on a notebook rerun."""
+    from .sampling_abc import ordered_walks_digest
+    pin = options.get('approved_selection')
+    if pin and ([w['route_id'] for w in walks] != pin['route_ids']
+                or ordered_walks_digest(walks) != pin['ordered_walks_digest']
+                or not abs(value - pin['D']) <= 1e-10):
+        raise ValueError('The selected IDs, directed walks or D differ from the approved study')
+
+
 def selection_status(work=WORK):
     p = Path(work) / 'reports/selection/latest_selection_30.json'
     return json.loads(p.read_text()) if p.exists() else {'status':'not_run'}
@@ -116,6 +128,7 @@ def run_selection(work=WORK, force=False, progress=print):
     check = preflight_selection(work)
     options = configuration(work)
     parent = json.loads(input_path(work, options.get('parent_report', 'reports/sampling/latest_sampling_2030.json')).read_text())
+    n = sum(options['pool_quota'].values())
     fingerprint = check['fingerprint']
     directory = work / 'data/processed/selection_30' / fingerprint[:20]
     with processing_lock(work):
@@ -126,9 +139,10 @@ def run_selection(work=WORK, force=False, progress=print):
             started, timer = now(), time.monotonic()
             directory.mkdir(parents=True, exist_ok=True)
             if progress:
-                progress('Đang phân loại 60 tuyến từ dữ liệu GIS/OSM; chưa yêu cầu dữ liệu thực địa.')
+                progress(f'Đang phân loại {n} tuyến từ dữ liệu GIS/OSM.')
             data = load_data(work, parent, options)
-            native_export(work,directory,'precompute')
+            from .selection_gates import export_variables
+            export_variables(work, parent, data, directory)
             gates=json.loads((directory/'gate_checks.json').read_text())
             for row in data['features']:
                 evidence=gates['routes'][row['route_id']]
@@ -145,14 +159,15 @@ def run_selection(work=WORK, force=False, progress=print):
             if (final['inside'], final['outside']) != (18,12) or achieved_buckets != exact_buckets or len(set(selected)) != 30 or set(final['represented_primary_strata']) != set(options['required_strata']):
                 raise RuntimeError('Selection failed mandatory quota/strata/uniqueness checks')
             ids = [data['walks'][i]['route_id'] for i in selected]
-            baseline = summary(data, list(range(60)), options['minimum_cell_fraction'])
+            verify_approved(options, [data['walks'][i] for i in selected], final['D_combined'])
+            baseline = summary(data, list(range(n)), options['minimum_cell_fraction'])
             greedy_set = [next(i for i,r in enumerate(data['walks']) if r['route_id']==rid)
                           for rid in history[-1]['selected_after']]
             greedy_metrics = summary(data, greedy_set, options['minimum_cell_fraction'])
             # Final context assesses leave-one-out contribution for selected routes,
             # and addition to the final set for reserves. It is not the dynamic selection score.
             raw_assessments = []
-            for i in range(60):
+            for i in range(n):
                 reference = [j for j in selected if j != i]
                 record = criteria(data, reference, [i], options)[0][0]
                 raw_assessments.append({'candidate_index':i,'route_id':data['walks'][i]['route_id'],'raw':record['raw']})
@@ -181,14 +196,15 @@ def run_selection(work=WORK, force=False, progress=print):
             write_csv(directory/'selected_routes.csv', chosen_rows, list(feature_rows[0]))
             reserve = []
             selected_vector = data['vectors'][selected].sum(axis=0)
-            from .selection_metrics import D, feasible_add
-            for i in range(60):
+            from .selection_metrics import D, feasible_add, index_quotas
+            indexed = index_quotas(data, options)
+            for i in range(n):
                 if i in selected:
                     continue
                 replacements = []
                 for old in selected:
                     others = [j for j in selected if j != old]
-                    if data['features'][old]['group'] != data['features'][i]['group'] or not feasible_add(data, others, i, options['quota'],set(options['required_strata']), options):
+                    if data['features'][old]['group'] != data['features'][i]['group'] or not feasible_add(indexed, others, i, options['quota'],set(options['required_strata']), options):
                         continue
                     if data['corridors'][i,others].max()>=options['max_corridor_overlap']:
                         continue
@@ -218,7 +234,7 @@ def run_selection(work=WORK, force=False, progress=print):
                                'sample_unique_length_m':float(coverage[j]),
                                'unique_coverage_fraction':float(coverage[j]/data['network_lengths'][j]) if data['network_lengths'][j] else None,
                                'materially_represented':bool(np.any(data['P'][selected,j]>=options['minimum_cell_fraction'])),
-                               'reachable_in_60':bool(np.any(data['vectors'][:,j]>0))})
+                               'reachable_in_pool':bool(np.any(data['vectors'][:,j]>0))})
             write_csv(directory/'network_sample_matrix.csv',matrix,list(matrix[0]))
             history_rows=[]
             for h in history[1:]:
@@ -231,12 +247,12 @@ def run_selection(work=WORK, force=False, progress=print):
             atomic_json(directory/'selection_history.json',history)
             steps = {len(h['selected_after']):h['set_metrics']['D_combined'] for h in history}
             saturation = []
-            for n in sorted(steps):
-                if n-2 not in steps:
+            for step_size in sorted(steps):
+                if step_size-2 not in steps:
                     continue
-                before, after = steps[n-2], steps[n]
+                before, after = steps[step_size-2], steps[step_size]
                 improve = (before-after)/before if before else None
-                saturation.append({'route_count':n,'delta_n':2,'D_before':before,'D_after':after,
+                saturation.append({'route_count':step_size,'delta_n':2,'D_before':before,'D_after':after,
                                    'relative_improvement':improve,
                                    'diagnostic':'worsening' if improve is not None and improve < 0 else 'improvement',
                                    'below_2_percent':improve is not None and 0 <= improve < 0.02,
@@ -321,7 +337,7 @@ def run_selection(work=WORK, force=False, progress=print):
                     'method_version':options['method_version'],'policy_version':options.get('policy_version'),
                     'scope':options.get('scope'),'zone_basis':options.get('zone_basis'),'quota_achieved':True,'quota':options['quota'],
                     'intersection_quota':options['intersection_quota'],'candidate_pool_quota':options['pool_quota'],'selected_route_ids':ids,
-                    'metrics':final,'baseline_60':baseline,'before_swaps':greedy_metrics,'accepted_swaps':len(swaps),
+                    'metrics':final,'baseline_pool':baseline,'candidate_pool_size':n,'before_swaps':greedy_metrics,'accepted_swaps':len(swaps),
                     'source_bundle':relative(parent_dir,work),'snapshot_utc':check['snapshot_utc'],
                     'measurement_verified':False,'field_data_required_before_selection':False,
                     'survey_required_routes':30,'official_gis_verified':False,'raw_osm_modified':False,
@@ -333,7 +349,7 @@ def run_selection(work=WORK, force=False, progress=print):
                     'C6_ranking_uncertainty_rounds':sum(h.get('C6_can_change_ranking',False) for h in history[1:]),
                     'network_rc_denominator_m':float(data['network_lengths'].sum()),
                     'normalization':data['normalization'],
-                    'missing_cells_in_entire_pool':[r['stratum_id']+'×'+r['rc'] for r in matrix if not r['reachable_in_60']],
+                    'missing_cells_in_entire_pool':[r['stratum_id']+'×'+r['rc'] for r in matrix if not r['reachable_in_pool']],
                     'sensitivity_scenarios':len(sensitivities),
                     'limitations':['Selection precedes field survey; G1/G4/G5/G6 and C6 remain unknown.',
                                    'Frozen research scope is not independently verified government GIS.',
@@ -351,8 +367,12 @@ def run_selection(work=WORK, force=False, progress=print):
                 standardized_X=relative(directory/'X_standardized.csv',work))
             atomic_json(directory/'report.json',result)
             commit_manifest(directory,fingerprint,result,[p.name for p in directory.iterdir() if p.is_file() and p.name!='manifest.json'])
+        if result['candidate_pool_size'] != n or result['baseline_pool']['route_count'] != n:
+            raise ValueError('Candidate pool size disagrees with the sampling quota')
+        verify_approved(options, json.loads((directory/'selected_walks.json').read_text()),
+                        result['metrics']['D_combined'])
         publish_link(work,'selected_routes_30.gpkg',directory/'selected_routes.gpkg')
-        atomic_json(work/'reports/selection/latest_selection_30.json',result)
+        atomic_json(work/'reports/selection/latest_selection_30.json',json.loads((directory/'report.json').read_text()))
     return result
 
 
@@ -397,7 +417,7 @@ def export_geometry(work,directory):
             if str(feature['route_id']) in selected:
                 target.add({'route_id':str(feature['route_id']),'order':int(feature['order']),
                             'node_id':str(feature['node_id']),'safe_stop_verified':False},feature.geometry())
-    check_layers(temporary,{'candidate_assessment':60,'selected_routes':30,'reserve_routes':30,'selected_anchors':90},'EPSG:3405')
+    check_layers(temporary,{'candidate_assessment':len(info),'selected_routes':30,'reserve_routes':len(info)-30,'selected_anchors':90},'EPSG:3405')
     temporary.replace(path)
     hanoi=QgsVectorLayer(str(parent/'sampling_zones.gpkg')+'|layername=hanoi','hanoi','ogr')
     inside=QgsVectorLayer(str(parent/'sampling_zones.gpkg')+'|layername=sampling_inside','research_scope','ogr')
@@ -417,7 +437,7 @@ def export_geometry(work,directory):
     painter.setPen(QColor('#203e55'));painter.setFont(QFont('Arial',22,QFont.Weight.Bold))
     painter.drawText(40,50,f'30 TUYẾN DỰ KIẾN ĐI KHẢO SÁT · {scope_label}')
     painter.setFont(QFont('Arial',12))
-    painter.drawText(40,86,f'18 trong (10 A + 8 B) / 12 ngoài {scope_label} · 60 ứng viên · chưa đo thực địa')
+    painter.drawText(40,86,f'18 trong (10 A + 8 B) / 12 ngoài {scope_label} · {len(info)} ứng viên · chưa đo thực địa')
     painter.drawImage(35,115,job.renderedImage());painter.setFont(QFont('Arial',12))
     painter.fillRect(45,953,25,15,QColor('#166ea7'));painter.drawText(85,966,'18 tuyến trong (10 A + 8 B)')
     painter.fillRect(330,953,25,15,QColor('#188160'));painter.drawText(370,966,'12 tuyến ngoài')

@@ -37,7 +37,7 @@ def main():
         saved = read(root / "reports/selection/latest_selection_30.json")
         if parent["paths"]["directory"] != saved["source_bundle"]:
             raise ValueError(f"Sampling and selection sources differ for {scenario}")
-        print(f"{scenario} · nạp 60 tuyến, so sánh hai cách đọc tốc độ", flush=True)
+        print(f"{scenario} · nạp tập ứng viên, so sánh hai cách đọc tốc độ", flush=True)
         variants = {}
         for mode in ("general_osm", "motorcycle_osm_first"):
             trial = dict(options, maxspeed_source=mode)

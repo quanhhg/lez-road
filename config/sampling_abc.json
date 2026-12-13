@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "method_version": "ABC_LEZ_FIRST_2027_2030_v2",
+  "method_version": "ABC_LEZ_FIRST_2027_2030_N360_v3",
   "source_snapshot_utc": "2026-10-01T00:00:00Z",
   "source_document": "data/raw/research/Phan_tich_ABC_LEZ.docx",
   "normalization_report": "reports/sampling/latest_normalization_2030.json",
@@ -8,9 +8,9 @@
   "network_path": "data/processed/network.gpkg",
   "graph_path": "data/processed/motorcycle_graph.json.gz",
   "candidate_quota": {
-    "A": 20,
-    "B": 20,
-    "C": 20
+    "A": 120,
+    "B": 120,
+    "C": 120
   },
   "selection_quota": {
     "A_inside": 10,
@@ -885,7 +885,7 @@
       "lez2027_group": "outside"
     }
   ],
-  "rc_target_allocation_policy": "Five targets per RC in each ABC band to create a diverse pool; not an estimate of network proportions; q and D are computed from physical network length",
+  "rc_target_allocation_policy": "Keep the N60 targets first. Add ten ordered blocks of 10 routes per zone on the same directed network.",
   "policy_version": "LEZ2027_2030_LEZ_FIRST_v1",
   "policy_config": "config/lez_policy.json",
   "zone_definition": {
@@ -902,23 +902,62 @@
     }
   ],
   "target_reallocation": {
-    "basis": "2027 pilot eligible routing availability, preserve 20A and original scoring/RC criteria",
+    "basis": "N360 pilot and routing exclusions",
     "A": {
-      "RC2": 6,
-      "RC3": 7,
-      "RC4": 7
+      "RC2": 36,
+      "RC3": 47,
+      "RC4": 37
     },
     "B": {
-      "RC1": 5,
-      "RC2": 5,
-      "RC3": 5,
-      "RC4": 5
+      "RC1": 35,
+      "RC2": 35,
+      "RC3": 25,
+      "RC4": 25
     },
     "C": {
-      "RC1": 5,
-      "RC2": 5,
-      "RC3": 5,
-      "RC4": 5
+      "RC1": 35,
+      "RC2": 35,
+      "RC3": 25,
+      "RC4": 25
     }
-  }
+  },
+  "expansion_block": {
+    "A": [
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC3"
+    ],
+    "B": [
+      "RC1",
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC1",
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC1",
+      "RC2"
+    ],
+    "C": [
+      "RC1",
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC1",
+      "RC2",
+      "RC3",
+      "RC4",
+      "RC1",
+      "RC2"
+    ]
+  },
+  "candidate_walks_digest": "6e6bb52aa9ca2923a0ebd38242ae79bcfb983189c9108ebda7c8c5dc1c780012"
 }

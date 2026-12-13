@@ -11,7 +11,9 @@ def render(work=WORK):
     if (Path(work)/'config/sampling_abc.json').is_file():
         from .export_route_maps import export_maps
         export_maps(work)
-        return Path(work)/'maps/routes/60_tuyen_LEZ2030.png'
+        from .sampling_abc import configuration
+        size = sum(configuration(work)['candidate_quota'].values())
+        return Path(work)/f'maps/routes/{size}_tuyen_LEZ2030.png'
 
     from .gis import initialize
     from qgis.core import (QgsVectorLayer,QgsFillSymbol,QgsLineSymbol,QgsMapSettings,

@@ -1,12 +1,14 @@
 # Quy trình hiện hành LEZ-first
 
+**[Bộ khảo sát N360](CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
+
 Mở `work/notebooks/09_automate_project.ipynb`. Bộ điều phối chạy các bước độc lập và giữ cache/báo cáo sau từng bước. Không gửi HTTP và không xây chu trình lái.
 
 | Notebook | Chức năng |
 |---|---|
 | 03_boundaries | LEZ 2027/2030, QA proxy, lịch sử V/N có guard |
 | 04_build_motorcycle_network | Chuẩn hóa OSM, graph có hướng/hạn chế rẽ |
-| 05_sampling_2030 | 60 ứng viên A20/B20/C20 theo LEZ-first |
+| 05_sampling_2030 | 360 ứng viên A120/B120/C120 theo LEZ-first |
 | 06_select_30_routes | 30 đề xuất A10/B8/C12, C1–C7 và độ nhạy |
 | 07_field_workflow | Checklist, bằng chứng, cập nhật và chọn lại |
 | 08_process_measurements | CSV/GPS/tốc độ, map matching và chỉ tiêu |
@@ -17,9 +19,9 @@ Mở `work/notebooks/09_automate_project.ipynb`. Bộ điều phối chạy các
 
 A=KV1/KV2/KV3 thí điểm 2027; B=LEZ 2030 trừ A; C=Hà Nội ngoài LEZ 2030. Toàn Vành đai 1 là giai đoạn 2028–2029. B chứa cả phần Vành đai 1 chưa thuộc A và phần mở rộng Vành đai 2–3. Hình học OSM là proxy kỹ thuật có dải bất định; không tự xác nhận GIS pháp lý hoặc quyền xe máy.
 
-Giữ 60 theo A20/B20/C20 và 30 theo **18 trong/12 ngoài**, cụ thể A10/B8/C12. Ma trận có 12 ô; [giới hạn A×RC1](A_RC1_LIMITATION.md) đã được ghi nhận kèm số liệu và lý do. Có chiều dài mạng RC1 trong A nhưng chưa có phần đủ sinh tuyến theo quy tắc hiện tại; giữ ô/mẫu số và báo 11/12 ô có tuyến. V/N và điều chỉnh dân cư cũ chỉ là đối chiếu lịch sử.
+Giữ 360 theo A120/B120/C120 và 30 theo **18 trong/12 ngoài**, cụ thể A10/B8/C12. Ma trận có 12 ô; [giới hạn A×RC1](A_RC1_LIMITATION.md) đã được ghi nhận kèm số liệu và lý do. Có chiều dài mạng RC1 trong A nhưng chưa có phần đủ sinh tuyến theo quy tắc hiện tại; giữ ô/mẫu số và báo 11/12 ô có tuyến. V/N và điều chỉnh dân cư cũ chỉ là đối chiếu lịch sử.
 
-Xem [điều phối](PROJECT_AUTOMATION.md), [sinh 60](SAMPLING_ABC.md), [chọn 30](SELECTION_30.md), [bằng chứng](FIELD_WORKFLOW.md), [GPS](TRIP_PROCESSING.md). Cài môi trường theo [work/docs/setup/PYQGIS_SETUP.md](../setup/PYQGIS_SETUP.md).
+Xem [điều phối](PROJECT_AUTOMATION.md), [sinh 360](SAMPLING_ABC.md), [chọn 30](SELECTION_30.md), [bằng chứng](FIELD_WORKFLOW.md), [GPS](TRIP_PROCESSING.md). Cài môi trường theo [work/docs/setup/PYQGIS_SETUP.md](../setup/PYQGIS_SETUP.md).
 
 Đối chứng OSMnx: [kết quả kiểm tra mạng, A×RC1 và tốc độ theo loại xe](OSMNX_AUDIT.md).
 
@@ -29,7 +31,7 @@ T3: [lịch, biểu mẫu và bảng tiến độ tổ hợp](SURVEY_COVERAGE.md
 
 T5: [RPA/PKE, SAFD và cách tổng hợp chỉ tiêu vận hành](OPERATING_METRICS.md), tích hợp xử lý chuyến và notebook 08–09. Notebook 09 mục 9 có bước chạy dữ liệu thực và kiểm tra công thức riêng.
 
-M0: [protocol và cách chạy](RANDOM_BASELINE.md), [kết quả ngày 02/11/2026](../results/M0_2026_11_02.md). Mỗi bộ có A10/B8/C12, kiểm điều kiện chung và lưu đầy đủ ID/chỉ tiêu. Không lọc theo D hoặc ép số ô vật chất.
+M0: [protocol và cách chạy](RANDOM_BASELINE.md), [kết quả ngày 14/12/2026](../results/M0_N360.md). Mỗi bộ có A10/B8/C12, kiểm điều kiện chung và lưu đầy đủ ID/chỉ tiêu. Không lọc theo D hoặc ép số ô vật chất.
 
 M1–M5: [quy tắc, công thức và cách chạy](SELECTION_BENCHMARKS.md). Các mã M là phương pháp, không phải trọng số; không cần chạy theo số thứ tự. M1 dùng quota vùng × RC và ưu tiên tuyến tập trung vào ô mục tiêu; M2 tối thiểu D, với M2a là kết quả gốc và M2b có thêm quota RC; M3 tối đa chiều dài RC phủ mới; M4/M5 là trước/sau hoán đổi trong cùng lịch sử đã kiểm.
 

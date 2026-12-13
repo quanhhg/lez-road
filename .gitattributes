@@ -1,3 +1,7 @@
 # Giữ nguyên byte đầu vào và fixture để hash không đổi khi clone khác hệ điều hành.
 data/** -text
 tests/fixtures/** -text
+
+# Giữ nguyên CSV có mã SHA-256 và định dạng xuống dòng của bộ tạo CSV.
+docs/results/*/*.csv -text whitespace=cr-at-eol
+tests/fixtures/trip_processing_demo/*.csv whitespace=cr-at-eol

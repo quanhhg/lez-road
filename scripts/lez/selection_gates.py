@@ -1,4 +1,4 @@
-"""Native, read-only source gates and the full variable layer for all 60 routes.
+"""Native, read-only source gates and the full variable layer for the complete route pool.
 
 Controller API:
     checks = verify_gates(work, parent_sampling_report, data)
@@ -95,12 +95,13 @@ def _native_checks(payload):
         raise ValueError('Source graph/config/project snapshot mismatch')
     walks = payload['walks']
     identifiers = [r['route_id'] for r in walks]
-    if len(walks) != 60 or len(set(identifiers)) != 60:
-        raise ValueError('Expected 60 unique source routes')
+    expected = sum(options['pool_quota'].values())
+    if len(walks) != expected or len(set(identifiers)) != expected:
+        raise ValueError('Expected a complete, distinct candidate pool')
     counts = {g: sum(r['group'] == g for r in walks) for g in ['inside', 'outside']}
     zone_counts = {zone: sum(r.get('sampling_zone') == zone for r in walks) for zone in options['pool_quota']}
     if zone_counts != options['pool_quota'] or any(r.get('sampling_zone') != r['stratum_id'] or r['group'] not in ('inside', 'outside') for r in walks):
-        raise ValueError('Source pool must contain 20 A / 20 B / 20 C with independent LEZ membership')
+        raise ValueError('Source pool must satisfy configured zone quotas with independent LEZ membership')
     source_walks = {r['route_id']: r for r in json.loads((parent / 'candidate_walks.json').read_text())}
     wanted_parts = {pid for r in walks for pid in r['part_ids']}
     wanted_arcs = {aid for r in walks for aid in r['arc_ids']}
@@ -244,11 +245,11 @@ def _native_export(payload, directory, checks, shapes, crs):
     context = QgsProject.instance().transformContext()
     feature_rows = payload['features']
     ids = [r['route_id'] for r in feature_rows]
-    if len(ids) != 60 or set(ids) != set(shapes):
+    if len(ids) != len(shapes) or set(ids) != set(shapes):
         raise ValueError('Variable rows do not agree with source geometries')
     active = payload['feature_names']
     X = payload['X']
-    if X is None or len(X) != 60 or any(len(row) != len(active) for row in X):
+    if X is None or len(X) != len(ids) or any(len(row) != len(active) for row in X):
         raise ValueError('Invalid normalized X matrix dimensions')
     raw_fields = ['length_m', 'rc_length_m', 'connector_length_m', 'target_cell_fraction', 'reference_inside_length_fraction'] + FEATURE_NAMES
     raw_fields += ['P_' + rc + '_conditional_RC' for rc in ['RC1', 'RC2', 'RC3', 'RC4']]
@@ -270,7 +271,7 @@ def _native_export(payload, directory, checks, shapes, crs):
             target.add(values, shapes[row['route_id']])
             exported_rows.append({k: values.get(k) for k, kind in columns})
             X_rows.append({'route_id': row['route_id'], **{'X_' + name: values.get('X_' + name) for name in FEATURE_NAMES}})
-    check_layers(temporary, {'route_variables': 60}, crs)
+    check_layers(temporary, {'route_variables': len(ids)}, crs)
     final = directory / 'route_variables.gpkg'
     temporary.replace(final)
     write_csv(directory / 'route_variables.csv', exported_rows, [k for k, kind in columns])
@@ -289,14 +290,14 @@ def _native_export(payload, directory, checks, shapes, crs):
              'junctions_per_km': 'distinct mapped graph junction nodes per full route km',
              'signals_per_km': 'distinct mapped signal nodes per full route km; OSM proxy',
              'P_oneway': 'dimensionless; length on parts with one effective source-graph motorcycle direction / full route length',
-             'X_*': 'dimensionless [0,1]; fixed minmax fit on all 60; lanes/maxspeed use explicit scoring models',
+             'X_*': 'dimensionless [0,1]; fixed minmax fit on all candidates; lanes/maxspeed use explicit scoring models',
              'target_cell_fraction': 'dimensionless; target RC/stratum length / full route length',
              'reference_inside_length_fraction': 'dimensionless; reference proxy-inside length / full route length; not verified legal GIS',
              'C6': 'unknown until field survey; no observed score supplied'}
     atomic_json(directory / 'variable_units.json', {'units': units, 'normalization': payload['normalization'],
                                                   'active_X_features': active, 'raw_and_model_separate': True,
                                                   'geometry_copied_from_source': True})
-    return {'path': str(final), 'features': 60, 'layers': ['route_variables'], 'gate_checks': checks,
+    return {'path': str(final), 'features': len(ids), 'layers': ['route_variables'], 'gate_checks': checks,
             'sha256': file_hash(final), 'raw_osm_modified': False, 'network_calls': 0}
 
 

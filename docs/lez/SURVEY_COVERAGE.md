@@ -1,5 +1,7 @@
 # T3 - Lịch, biểu mẫu và tiến độ khảo sát
 
+**[Bộ khảo sát N360](CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
+
 T3 chuẩn bị lịch và đối chiếu các chuyến thực với lịch. Module `work/scripts/lez/survey_coverage.py` dùng Python thông thường, không cần nhập QGIS hoặc cài thêm thư viện. Module đọc kết quả kiểm tra GPS có hướng của phần xử lý chuyến; không tự ghép lại GPS, thay tuyến hoặc tạo số đo.
 
 ## 1. Đơn vị theo dõi và lịch đề xuất

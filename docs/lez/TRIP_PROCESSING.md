@@ -1,5 +1,7 @@
 # Nhập chuyến, kiểm tra GPS và tính chỉ tiêu vận hành
 
+**[Bộ khảo sát N360](CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
+
 Module này chuẩn bị và xử lý dữ liệu đo khi có tệp thực tế. Với thư mục đầu vào trống hoặc chỉ có dòng tiêu đề, kết quả là `awaiting_measurements`; không sinh chuyến thực hay điền giá trị tốc độ giả vào dữ liệu thực. Không có bước tách microtrip hoặc xây dựng chu trình lái.
 
 Các lệnh sau chạy bằng Python thường. Module chỉ gọi kernel PyQGIS đã đăng ký để đọc hình học nguồn và đổi hệ tọa độ; không cài thư viện hay tải OSM mới.

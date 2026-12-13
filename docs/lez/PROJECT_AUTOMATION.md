@@ -1,5 +1,7 @@
 # Chạy và tiếp tục toàn bộ quy trình
 
+**[Bộ khảo sát N360](CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
+
 Notebook chính: `.../work/notebooks/09_automate_project.ipynb`. Module: `.../work/scripts/lez/project_automation.py`. Controller chạy bằng Python thường; tác vụ GIS dùng worker PyQGIS đã đăng ký và ứng dụng QGIS tương ứng còn hoạt động. Cần có mạng và cache chuẩn hóa phụ trợ trước; bộ điều phối không bootstrap toàn bộ nguồn sau clone. Xem [máy mới](../setup/GETTING_STARTED.md). Lệnh điều phối không cài thư viện, không tải lại OSM và không xây chu trình lái.
 
 Từ thư mục gốc repo (`.../work`):
@@ -13,10 +15,10 @@ python3 scripts/lez/project_automation.py status
 Các bước chạy tuần tự:
 
 1. Kiểm nguồn pháp lý/hash, OSM, snapshot, quota và runtime.
-2. Dựng/đọc cache LEZ 2027/2030, sinh đủ 60 ứng viên từ ma trận ABC×RC.
+2. Dựng/đọc cache LEZ 2027/2030, sinh đủ 360 ứng viên từ ma trận ABC×RC.
 3. Kiểm graph/chiều/rẽ/GIS; chuẩn hóa X; chọn 30 bằng C1–C7, nhiều khởi đầu và hoán đổi.
 4. Chạy độ nhạy mở rộng bằng `selection_sensitivity.py`; dùng cache đã xác minh, đối chiếu với bundle 30 vừa chọn.
-5. Xuất bản đồ 30/60 có tên tuyến, danh sách đường và manifest nguồn.
+5. Xuất bản đồ 30/360 có tên tuyến, danh sách đường và manifest nguồn.
 6. Tạo registry/checklist/câu hỏi/lịch đo dự kiến và xếp ưu tiên xác minh.
 7. Nhập CSV quan sát khi được cung cấp; kiểm schema/đơn vị/ngày/bằng chứng/phiên bản.
 8. Cập nhật thuộc tính trong overlay riêng; chấm lại, loại tuyến lỗi và chọn lại với đúng A10/B8/C12. Tính lại toàn bộ chỉ tiêu. Tạo snapshot khảo sát kỹ thuật khi đủ bằng chứng.
@@ -45,7 +47,7 @@ Ranh giới dùng LEZ-first, không điều chỉnh theo dân cư để đủ qu
 
 Notebook 09 có mục 4 để xem số kịch bản, nhóm thử, bảng so sánh và thay tuyến giả lập. Bước `selection_sensitivity` ghi riêng trong báo cáo điều phối cùng thời gian thực của lượt hiện tại. Ca cố ý thiếu quota không chặn hoàn tất; kịch bản chưa giải quyết hoặc baseline không khớp sẽ báo lỗi và giữ kết quả các bước trước.
 
-Phân tích hiện tại dùng pool 60 và bộ 30 đề xuất trước khảo sát, giữ quota A10/B8/C12. Quy trình cập nhật sau khảo sát vẫn chạy riêng ở bước sau; độ nhạy này chưa đại diện cho bộ tuyến đã cập nhật bằng dữ liệu thực địa. Xem [SENSITIVITY.md](SENSITIVITY.md).
+Phân tích hiện tại dùng pool 360 và bộ 30 đề xuất trước khảo sát, giữ quota A10/B8/C12. Quy trình cập nhật sau khảo sát vẫn chạy riêng ở bước sau; độ nhạy này chưa đại diện cho bộ tuyến đã cập nhật bằng dữ liệu thực địa. Xem [SENSITIVITY.md](SENSITIVITY.md).
 
 T2 lưu báo cáo `work/reports/routes/latest_route_instructions.json` và trang mở nhanh `work/maps/route_instructions/index.html`. Bước `route_instructions` có thời gian/trạng thái riêng; lỗi nguồn hoặc cache chặn bước sau. Đọc [ROUTE_INSTRUCTIONS.md](ROUTE_INSTRUCTIONS.md) để chạy T2 riêng.
 
@@ -53,6 +55,10 @@ T3 là bước `survey_coverage` sau `real_trip_qc`, dùng cùng snapshot và th
 
 T5 được tính trong bước `real_trip_qc`, gồm RPA/PKE/SAFD, tổng hợp có trọng số và nhật ký từng khoảng. Preflight kiểm cả cấu hình công thức/lưới. Báo cáo điều phối có `operating_metrics_status` và `operating_metrics_version`. Notebook 09 mục 9 chạy/xem riêng và kiểm tra công thức bằng ví dụ giả; nguồn thực trống vẫn báo chờ. Xem [T5](OPERATING_METRICS.md).
 
-M0 **chạy riêng ở notebook 10**, chưa thuộc các bước tự động của 09. Sau khi có pool 60 và bộ 30, đọc [M0](RANDOM_BASELINE.md) để bốc 1.000 bộ hợp lệ và xem [bản kết quả lưu trong repo](../results/M0_2026_11_02.md). Thay pool/bộ gốc thì chạy lại M0 theo phiên bản mới. M0 dùng Python thường và các gate/hash đã lưu, không cần khởi động QGIS.
+M0 **chạy riêng ở notebook 10**, chưa thuộc các bước tự động của 09. Sau khi có pool 360 và bộ 30, đọc [M0](RANDOM_BASELINE.md) để bốc 1.000 bộ hợp lệ và xem [bản kết quả lưu trong repo](../results/M0_N360.md). Thay pool/bộ gốc thì chạy lại M0 theo phiên bản mới. M0 dùng Python thường và các gate/hash đã lưu, không cần khởi động QGIS.
 
 `status` đọc nhật ký hiện có; một báo cáo `running` mang timestamp cũ không chứng minh tiến trình còn chạy. Đọc thời gian, bước cuối và báo cáo từng module trước khi tiếp tục. Hướng dẫn thao tác đầy đủ: [HUONG_DAN_SU_DUNG_WORK.md](../../HUONG_DAN_SU_DUNG_WORK.md).
+
+## Kiểm tra phiên bản trước khảo sát
+
+Notebook 09 đối chiếu danh sách và từng cung đường trước khi cập nhật các liên kết `current_selection`, `current_survey` và `current_trip_corridors` trong `work/data/processed`. Khi chạy xong notebook 10 và 12, kiểm tra thêm M0–M5 từ thư mục `work` bằng `PYTHONPATH=scripts python3 -m lez.verify_campaign --comparisons`. Công cụ chỉ đọc dữ liệu và dừng ngay khi có sai lệch.

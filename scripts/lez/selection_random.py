@@ -77,8 +77,8 @@ def preflight_random(work=WORK, config_path=None):
     gates = json.loads((directories[1] / 'gate_checks.json').read_text())
     if not gates['summary']['G2_actual_graph_passed'] or not gates['summary']['G3_actual_geometry_passed']:
         raise ValueError('Cached mandatory graph/geometry gates are not passed')
-    if len(gates['routes']) != 60 or any(not r['pre_survey_admissible'] for r in gates['routes'].values()):
-        raise ValueError('Expected 60 pre-survey admissible candidates')
+    if len(gates['routes']) != sum(opts['pool_quota'].values()) or any(not r['pre_survey_admissible'] for r in gates['routes'].values()):
+        raise ValueError('Expected the complete pre-survey candidate pool')
     ids = baseline['selected_route_ids']
     if len(ids) != 30 or len(set(ids)) != 30:
         raise ValueError('Invalid published baseline')
@@ -376,7 +376,7 @@ def run_random(work=WORK, config_path=None, output_root=None, progress=print):
                 ('directory', '.'), ('report', 'REPORT.md'), ('sets', 'random_sets.csv'),
                 ('summary', 'metric_summary.csv'), ('frequency', 'route_frequency.csv'),
                 ('protocol', 'protocol.json'), ('inputs', 'inputs.json'))},
-            'limitations': ['Conditional on the fixed 60-candidate pool and cached research geometry/gates.',
+            'limitations': ['Conditional on the configured candidate pool and cached research geometry/gates.',
                 'D measures length-composition mismatch, not field measurement coverage.',
                 'Finite simulation of random sets compared with an optimized baseline; no conventional p-value or global optimality proof.',
                 'Zero observed random sets at least as good does not mean zero probability.',

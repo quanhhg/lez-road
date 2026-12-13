@@ -238,7 +238,7 @@ def run_m1_benchmark(work=WORK, progress=None, output_root=None):
     work = Path(work).resolve()
     check = bench._prepare(work, methods=['M2'])
     options = check['options']
-    data = metrics.load_data(work, check['parent'], options)
+    data = metrics.index_quotas(metrics.load_data(work, check['parent'], options), options)
     bench.shared.sampling_buckets(data, options)
     bench.shared.validate_baseline(data, options, check['baseline'])
     if {f['route_id'] for f in data['features']} != set(check['gates']['routes']):

@@ -38,7 +38,7 @@ def protocol(work, config_path=None):
     cfg = json.loads(path.read_text())
     if cfg['C6_zero_policy'] != 'exclude_candidate_in_simulated_availability_scenario':
         raise ValueError('C6=0 must exclude a simulated candidate, not just reduce its score')
-    if cfg['normalization_fit_population'] != 'all_60_candidates_in_each_scenario' or cfg['zscore_ddof'] != 0:
+    if cfg['normalization_fit_population'] != 'all_candidates_in_each_scenario' or cfg['zscore_ddof'] != 0:
         raise ValueError('Unsupported X fit population/ddof')
     if cfg['single_route_unavailability'] != 'each_of_the_30_baseline_routes':
         raise ValueError('Unsupported availability protocol')
@@ -73,8 +73,8 @@ def preflight_sensitivity(work=WORK, config_path=None):
     gates = json.loads((directories[1] / 'gate_checks.json').read_text())
     if not gates['summary']['G2_actual_graph_passed'] or not gates['summary']['G3_actual_geometry_passed']:
         raise ValueError('Cached mandatory GIS gates are not passed')
-    if len(gates['routes']) != 60 or any(not v['pre_survey_admissible'] for v in gates['routes'].values()):
-        raise ValueError('Expected 60 pre-survey admissible candidates')
+    if len(gates['routes']) != sum(opts['pool_quota'].values()) or any(not v['pre_survey_admissible'] for v in gates['routes'].values()):
+        raise ValueError('Expected the complete pre-survey candidate pool')
     if len(baseline['selected_route_ids']) != 30 or len(set(baseline['selected_route_ids'])) != 30:
         raise ValueError('Invalid published 30-route baseline')
     sampling_path = input_path(work, opts['sampling_config'])
@@ -257,8 +257,8 @@ def scenarios(base_ids, baseline_ids, cfg):
     for rid in sorted(baseline_ids):
         add('unavailable_'+rid,'availability',excluded_routes=[rid],simulated_C6_zero_routes=[rid])
     if cfg.get('quota_infeasibility_diagnostic'):
-        # Nine unavailable C candidates leave 11: cannot silently change quota 12.
-        blocked=[rid for rid in base_ids if rid.startswith('C')][:9]
+        # Leave exactly eleven C routes, regardless of the size of the pool.
+        blocked=[rid for rid in base_ids if rid.startswith('C')][:-11]
         add('infeasible_C_capacity_11','diagnostic',excluded_routes=blocked,
             simulated_C6_zero_routes=blocked,expected_infeasible=True)
     if len({s['id'] for s in specs})!=len(specs):
@@ -405,7 +405,7 @@ def write_report(directory, report, results, features):
     text += ['',f"Min–max → z-score: giữ {z['comparison']['retained']}/30, J={z['comparison']['jaccard']:.4f}; bỏ {', '.join(z['comparison']['removed']) or 'không có'}, thêm {', '.join(z['comparison']['added']) or 'không có'}. Trước swap giữ {z['greedy_comparison']['retained']}/30 so với greedy cơ sở.", '',
              f"Lõi chung trong {report['scoring_stress_scenarios']} kịch bản chấm điểm: {len(report['scoring_common_core'])} tuyến: {', '.join(report['scoring_common_core']) or 'không có'}. Không đưa các ca cố ý loại tuyến vào mẫu số độ ổn định.", '',
              'Tần suất trong `route_frequency.csv` là tỷ lệ trong tập kịch bản đã thiết kế, **không phải xác suất được chọn hoặc khoảng tin cậy**. Xem riêng từng nhóm; không dùng tần suất gộp để tự thay bộ 30.', '',
-             'Làn/tốc độ: bỏ lần lượt và đồng thời; dịch phần chiều dài thiếu ±1 làn/±10 km/h; giữ phần quan sát. Đây là biên thử do người phân tích đặt, không phải thông số thực địa. Chuẩn hóa lại X trên đủ 60 ở mỗi kịch bản, z-score ddof=0. C1–C5 vẫn min–max mỗi vòng; quartile không đổi chỉ do thay scale.', '',
+             'Làn/tốc độ: bỏ lần lượt và đồng thời; dịch phần chiều dài thiếu ±1 làn/±10 km/h; giữ phần quan sát. Đây là biên thử do người phân tích đặt, không phải thông số thực địa. Chuẩn hóa lại X trên toàn bộ ứng viên ở mỗi kịch bản, z-score ddof=0. C1–C5 vẫn min–max mỗi vòng; quartile không đổi chỉ do thay scale.', '',
              'C6: đối nghịch 1/5 và giả lập từng tuyến 1–5 khi giả định còn khả thi. C6=0 chỉ thử bằng loại khỏi khả dụng; swap không được đưa lại tuyến đó. Tất cả C6 thật vẫn NULL, G1/G4/G5/G6 vẫn chờ khảo sát. Thay C6 đồng loạt cho mọi tuyến không đủ thử thay đổi thứ hạng.', '',
              'Độ phủ RC là chiều dài phần đường vật lý được bộ tuyến chạm tới (đếm một lần) chia chiều dài mạng RC mục tiêu. D dùng cơ cấu chiều dài lượt đi RC; D thấp hơn không chứng minh đạt thực địa hay tối ưu toàn cục. Cột `*_common_basis` dùng cùng 9 biến và ngưỡng ô 30% để so sánh khi bỏ biến/đổi ngưỡng.', '',
              'Ma trận giữ đủ 12 ô; A×RC1 vẫn không có ứng viên đủ điều kiện. Không thay ranh giới, quota, graph, OSM, cổng kiểm tra hay sinh chu trình lái.', '',

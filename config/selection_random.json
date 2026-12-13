@@ -2,7 +2,7 @@
   "schema_version": 1,
   "method_version": "M0_uniform_stratified_rejection_v1",
   "valid_samples": 1000,
-  "random_seed": 20261102,
+  "random_seed": 20261112,
   "max_attempts": 1000000,
   "checkpoint_every": 100,
   "comparison_tolerance": 1e-12,

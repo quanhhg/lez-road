@@ -12,5 +12,5 @@
   "secondary_length_window_fraction": 0.1,
   "material_cell_count_is_filter": false,
   "M2_M3_swaps": false,
-  "M1_status": "allocation_rule_not_finalized"
+  "M1_status": "separate_m1_benchmark"
 }

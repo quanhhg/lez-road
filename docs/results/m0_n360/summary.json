@@ -1,0 +1,187 @@
+{
+  "status": "completed_pre_survey_random_baseline",
+  "valid_samples": 1000,
+  "attempts": 1000,
+  "rejections": {
+    "overlap": 0,
+    "required_strata": 0
+  },
+  "random_seed": 20261112,
+  "quota": {
+    "inside": 18,
+    "outside": 12
+  },
+  "intersection_quota": [
+    {
+      "name": "A_inside",
+      "group": "inside",
+      "sampling_zones": [
+        "A"
+      ],
+      "count": 10
+    },
+    {
+      "name": "B_inside",
+      "group": "inside",
+      "sampling_zones": [
+        "B"
+      ],
+      "count": 8
+    },
+    {
+      "name": "C_outside",
+      "group": "outside",
+      "sampling_zones": [
+        "C"
+      ],
+      "count": 12
+    }
+  ],
+  "baseline_metrics": {
+    "D_combined": 0.08295409629909459,
+    "D_by_domain": {
+      "inside": 0.3975301357350552,
+      "outside": 0.007116119833826439
+    },
+    "D_domain_mean": 0.2023231277844408,
+    "route_count": 30,
+    "inside": 18,
+    "outside": 12,
+    "sampling_zone_counts": {
+      "A": 10,
+      "B": 8,
+      "C": 12
+    },
+    "zone_group_counts": {
+      "A": {
+        "inside": 10,
+        "outside": 0
+      },
+      "B": {
+        "inside": 8,
+        "outside": 0
+      },
+      "C": {
+        "inside": 0,
+        "outside": 12
+      }
+    },
+    "quota_bucket_counts": {
+      "A_inside": 10,
+      "B_inside": 8,
+      "C_outside": 12
+    },
+    "traversed_length_m": 295443.4054420406,
+    "rc_traversed_length_m": 288343.2744952295,
+    "represented_primary_strata": [
+      "A",
+      "B",
+      "C"
+    ],
+    "material_cells": 11,
+    "touched_rc_cells": 11,
+    "unique_rc_length_m": 264428.3138398399,
+    "unique_rc_coverage_fraction": 0.011791168885750247,
+    "quantile_groups_covered": 34,
+    "max_traversed_overlap_fraction": 0.4815751237322213,
+    "max_unique_corridor_overlap_fraction": 0.563993279512841
+  },
+  "baseline_selected_ids": [
+    "B28",
+    "C118",
+    "A37",
+    "C39",
+    "C114",
+    "C83",
+    "C84",
+    "B78",
+    "C54",
+    "B11",
+    "C04",
+    "B88",
+    "C24",
+    "B102",
+    "C12",
+    "B95",
+    "C86",
+    "C08",
+    "B54",
+    "C104",
+    "B20",
+    "A36",
+    "A72",
+    "A97",
+    "A77",
+    "A10",
+    "A33",
+    "A103",
+    "A100",
+    "A29"
+  ],
+  "unique_sampled_sets": 1000,
+  "comparison": {
+    "n": 1000,
+    "baseline_D": 0.08295409629909459,
+    "D_distribution": {
+      "count": 1000,
+      "mean": 0.5023977784452771,
+      "std": 0.0650057056809901,
+      "min": 0.3077376693234025,
+      "q025": 0.37518326305632926,
+      "q25": 0.45799793812377576,
+      "median": 0.502470368797509,
+      "q75": 0.5522899310708256,
+      "q975": 0.6144341933900732,
+      "max": 0.6958429660796263
+    },
+    "strictly_lower_D_count": 0,
+    "tied_D_count": 0,
+    "no_higher_D_count": 0,
+    "no_higher_D_fraction": 0.0,
+    "empirical_resolution": 0.001,
+    "interpretation": "Descriptive random-set benchmark; not a conventional p-value or a population confidence interval."
+  },
+  "secondary_length_matched_comparison": {
+    "length_window_fraction": 0.1,
+    "selection_filter": false,
+    "n": 449,
+    "baseline_D": 0.08295409629909459,
+    "D_distribution": {
+      "count": 449,
+      "mean": 0.4800282419138772,
+      "std": 0.06243420581604778,
+      "min": 0.3077376693234025,
+      "q025": 0.3597806243407522,
+      "q25": 0.4387043621882404,
+      "median": 0.4754367991160609,
+      "q75": 0.5242313724622324,
+      "q975": 0.5934350944614748,
+      "max": 0.6337112401756145
+    },
+    "strictly_lower_D_count": 0,
+    "tied_D_count": 0,
+    "no_higher_D_count": 0,
+    "no_higher_D_fraction": 0.0,
+    "empirical_resolution": 0.0022271714922048997,
+    "interpretation": "Descriptive random-set benchmark; not a conventional p-value or a population confidence interval."
+  },
+  "baseline_reproduced": true,
+  "baseline_selection_modified": false,
+  "measurement_verified": false,
+  "official_gis_verified": false,
+  "missing_pool_cells": [
+    "A×RC1"
+  ],
+  "limitations": [
+    "Conditional on the configured candidate pool and cached research geometry/gates.",
+    "D measures length-composition mismatch, not field measurement coverage.",
+    "Finite simulation of random sets compared with an optimized baseline; no conventional p-value or global optimality proof.",
+    "Zero observed random sets at least as good does not mean zero probability.",
+    "Length-matched comparison is descriptive on a subset; all valid draws remain in the primary result."
+  ],
+  "schema_version": 2,
+  "campaign": "N360",
+  "candidate_pool_size": 360,
+  "source_run_fingerprint": "ce23f6dfca2701de7878918b73247ffabc622319aa7f902546895847f3aca493",
+  "snapshot_utc": "2026-10-01T00:00:00Z"
+}

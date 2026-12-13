@@ -26,7 +26,7 @@ def protocol():
             'saved_methods_policy': 'verify_history_replay_swaps_recompute_metrics',
             'secondary_length_window_fraction': .1,
             'material_cell_count_is_filter': False, 'M2_M3_swaps': False,
-            'M1_status': 'allocation_rule_not_finalized'}
+            'M1_status': 'separate_m1_benchmark'}
 
 
 def saved_bundle(root):

@@ -223,7 +223,7 @@ def _protocol(work, config_path=None, methods=None):
     wanted = cfg['methods'] if methods is None else methods
     if (not isinstance(wanted, (list, tuple)) or not wanted or
             len(set(wanted)) != len(wanted) or set(wanted) - set(METHODS)):
-        raise ValueError('Choose distinct M2/M3/M4/M5 methods; M1 allocation rule is not finalized')
+        raise ValueError('Choose distinct M2/M3/M4/M5 methods. Run M1 with selection_m1.run_m1_benchmark.')
     return cfg, [m for m in METHODS if m in wanted], path
 
 
@@ -277,10 +277,10 @@ def preflight_benchmarks(work=WORK, config_path=None, methods=None):
     check = _prepare(work, config_path, methods)
     return {**{k: check[k] for k in ('status', 'fingerprint', 'methods', 'runtime',
                                      'network_calls', 'qgis_started')},
-            'candidate_pool': {'A': 20, 'B': 20, 'C': 20},
+            'candidate_pool': check['options']['pool_quota'],
             'selected_quota': {'A': 10, 'B': 8, 'C': 12},
             'seed_count': check['options']['seed_count'],
-            'M0_run_required': False, 'M1_status': 'allocation_rule_not_finalized',
+            'M0_run_required': False, 'M1_status': 'separate_m1_benchmark',
             'baseline_modified': False}
 
 
@@ -472,7 +472,7 @@ def run_benchmarks(work=WORK, methods=None, config_path=None, output_root=None, 
         complete = cached_manifest(directory, fingerprint)
         if manifest_path.exists() and complete is None:
             raise ValueError('Completed bundle is inconsistent; preserve and inspect it before retrying: ' + str(directory))
-        data = metrics.load_data(work, check['parent'], options)
+        data = metrics.index_quotas(metrics.load_data(work, check['parent'], options), options)
         if {f['route_id'] for f in data['features']} != set(check['gates']['routes']):
             raise ValueError('Candidate IDs differ from cached geometry gate IDs')
         shared.sampling_buckets(data, options)
@@ -559,7 +559,7 @@ def run_benchmarks(work=WORK, methods=None, config_path=None, output_root=None, 
                       'snapshot_utc': check['baseline']['snapshot_utc'],
                       'baseline_selection_modified': False, 'network_calls': 0, 'qgis_started': False,
                       'measurement_verified': False, 'official_gis_verified': False,
-                      'M1_status': 'allocation_rule_not_finalized',
+                      'M1_status': 'separate_m1_benchmark',
                       'missing_cells_in_entire_pool': check['baseline']['missing_cells_in_entire_pool'],
                       'paths': paths}
             rows = _comparison(results, check['baseline'], check['protocol'])
@@ -602,7 +602,7 @@ def run_benchmarks(work=WORK, methods=None, config_path=None, output_root=None, 
 def benchmark_status(work=WORK, config_path=None):
     path = Path(work) / 'reports/selection/latest_benchmarks.json'
     if not path.exists():
-        return {'status': 'not_run', 'M1_status': 'allocation_rule_not_finalized'}
+        return {'status': 'not_run', 'M1_status': 'separate_m1_benchmark'}
     report = json.loads(path.read_text())
     check = _prepare(work, config_path or report.get('config_path'), report['requested_methods'])
     directory = input_path(work, report['paths']['directory'])

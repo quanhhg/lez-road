@@ -19,7 +19,8 @@ from .common import (atomic_bytes, atomic_json, cached_manifest, digest, file_ha
                      input_path, now, relative, write_csv)
 
 
-PUBLISHED = 'docs/results/m0_2026_11_02'
+PUBLISHED = 'docs/results/m0_n360'
+N60_REFERENCE = 'docs/results/m0_2026_11_02'
 X_METRICS = {
     'unique_rc_coverage_fraction': (100.0, 'Độ phủ mạng RC không trùng (%)', 'percentage_point'),
     'traversed_length_m': (0.001, 'Tổng chiều dài lượt đi (km)', 'km'),
@@ -121,8 +122,8 @@ def load_comparison(work, source='auto'):
     to an older snapshot. This checks result hashes, not the whole GIS pipeline.
     """
     work = Path(work).resolve()
-    if source not in ('auto', 'latest', 'published'):
-        raise ValueError('source phải là auto, latest hoặc published.')
+    if source not in ('auto', 'latest', 'published', 'published_n60'):
+        raise ValueError('source phải là auto, latest, published hoặc published_n60.')
     pointer = work / 'reports/selection/latest_random_baseline.json'
     chosen = ('latest' if pointer.exists() else 'published') if source == 'auto' else source
     if chosen == 'latest':
@@ -151,7 +152,7 @@ def load_comparison(work, source='auto'):
                 raise ValueError('Bộ 30 hiện tại đã đổi. Chạy lại notebook 10 trước khi so sánh latest.')
             paths.append(baseline_path)
     else:
-        directory = work / PUBLISHED
+        directory = work / (N60_REFERENCE if chosen == 'published_n60' else PUBLISHED)
         checksums = _read(directory / 'checksums.json')
         if checksums.get('algorithm') != 'sha256':
             raise ValueError('Bản M0 công bố thiếu quy tắc hash SHA-256.')
@@ -171,6 +172,12 @@ def load_comparison(work, source='auto'):
             raise ValueError('Bản M0 công bố không khớp hồ sơ nguồn.')
         # The compact publication uses a different field name from local reports.
         report = dict(report, fingerprint=report['source_run_fingerprint'])
+    pin_file = work / 'config/selection_30.json'
+    if chosen != 'published_n60' and pin_file.is_file():
+        pin = _read(pin_file).get('approved_selection')
+        if pin and (report['baseline_selected_ids'] != pin['route_ids']
+                    or abs(report['baseline_metrics']['D_combined'] - pin['D']) > 1e-10):
+            raise ValueError('M0 không khớp danh sách khảo sát. Chạy lại notebook 10.')
     protocol = _read(directory / 'protocol.json')
     frame = pd.read_csv(directory / 'random_sets.csv')
     _validate(frame, report, protocol)

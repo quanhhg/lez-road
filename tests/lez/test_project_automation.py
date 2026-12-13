@@ -44,9 +44,9 @@ class AutomationSensitivityTests(unittest.TestCase):
                 return copy.deepcopy(result)
             return fn
         with ExitStack() as stack:
-            stack.enter_context(patch.object(automation,'preflight',return_value={'policy_version':'policy_v1'}))
+            stack.enter_context(patch.object(automation,'preflight',return_value={'policy_version':'policy_v1','candidate_quota':dict.fromkeys('ABC',120)}))
             targets=[
-                ('lez.sampling_abc.run_sampling','sampling',{'candidates':{'geometry_quota_achieved':True,'created_routes':60}}),
+                ('lez.sampling_abc.run_sampling','sampling',{'candidates':{'geometry_quota_achieved':True,'created_routes':360}}),
                 ('lez.selection_30.run_selection','selection',selection()),
                 ('lez.selection_sensitivity.run_sensitivity','sensitivity',sensitivity_result or sensitivity()),
                 ('lez.export_route_maps.export_maps','maps',{'status':'exported'}),
@@ -141,7 +141,7 @@ class AutomationSensitivityTests(unittest.TestCase):
         report=automation.status(self.work)
         self.assertEqual(report['status'],'failed')
         self.assertEqual(report['active_step'],'selection_sensitivity')
-        self.assertEqual(list(report['steps']),['sampling_60','selection_30','selection_sensitivity'])
+        self.assertEqual(list(report['steps']),['sampling_360','selection_30','selection_sensitivity'])
         self.assertNotIn('maps',calls)
         self.assertIn('test_unresolved',report['error'])
 
@@ -151,7 +151,7 @@ class AutomationSensitivityTests(unittest.TestCase):
         report=automation.status(self.work)
         self.assertEqual(report['status'],'interrupted')
         self.assertEqual(report['active_step'],'selection_sensitivity')
-        self.assertEqual(list(report['steps']),['sampling_60','selection_30'])
+        self.assertEqual(list(report['steps']),['sampling_360','selection_30'])
         self.assertNotIn('maps',calls)
         resumed,_,mocks,_=self.run_with_mocks()
         self.assertEqual(resumed['status'],'automated_pre_survey_complete_awaiting_field_evidence')
@@ -182,12 +182,12 @@ class AutomationSensitivityTests(unittest.TestCase):
         (self.work/'reports/overpass/completion_audit.json').write_text('{}')
         (self.work/'data/hanoi_tiles/tiles.csv').write_text('tile_id,status\none,done\n')
         with ExitStack() as stack:
-            stack.enter_context(patch('lez.sampling_abc.configuration',return_value={'method_version':'ABC_LEZ_FIRST_v1','policy_version':'policy_v1'}))
-            stack.enter_context(patch('lez.selection_30.configuration',return_value={'zone_basis':'LEZ_first','policy_version':'policy_v1'}))
+            stack.enter_context(patch('lez.sampling_abc.configuration',return_value={'method_version':'ABC_LEZ_FIRST_v1','policy_version':'policy_v1','candidate_quota':dict.fromkeys('ABC',120)}))
+            stack.enter_context(patch('lez.selection_30.configuration',return_value={'zone_basis':'LEZ_first','policy_version':'policy_v1','pool_quota':dict.fromkeys('ABC',120),'parent_report':'parent.json'}))
             stack.enter_context(patch('lez.sampling_abc.preflight',return_value={'status':'ready'}))
             stack.enter_context(patch('lez.trip_processing.load_config',return_value={}))
-            stack.enter_context(patch('lez.field_workflow.config',return_value={}))
-            stack.enter_context(patch('lez.route_instructions.configuration',return_value={}))
+            stack.enter_context(patch('lez.field_workflow.config',return_value={'selection_report':'reports/selection/latest_selection_30.json','sampling_report':'parent.json'}))
+            stack.enter_context(patch('lez.route_instructions.configuration',return_value={'selection_report':'reports/selection/latest_selection_30.json'}))
             stack.enter_context(patch('lez.survey_coverage.configuration',return_value={'survey_design':{'version':'T3_test','status':'proposed'}}))
             protocol=stack.enter_context(patch('lez.selection_sensitivity.protocol',return_value={'method_version':'sensitivity_v1'}))
             frozen=stack.enter_context(patch('lez.selection_sensitivity.preflight_sensitivity',side_effect=AssertionError('fresh work has no selection yet')))

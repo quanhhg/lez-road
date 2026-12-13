@@ -11,7 +11,7 @@ cd work
 
 | Mục tiêu | Cần gì ngoài repo? | Đi tiếp |
 |---|---|---|
-| Đọc phương pháp/kết quả M0 | Không | [Tổng quan](../PROJECT_OVERVIEW.md), [kết quả M0](../results/M0_2026_11_02.md) |
+| Đọc phương pháp/kết quả M0 | Không | [Tổng quan](../PROJECT_OVERVIEW.md), [kết quả M0](../results/M0_N360.md) |
 | Kiểm lại thống kê M0 đã công bố | Python thường | Các CSV trong bản kết quả; không cần graph/GIS để đọc lại thống kê |
 | Vẽ lại biểu đồ từ M0 đã công bố | Python thường và thư viện trong requirements-notebook.txt; không cần graph/GIS | [Notebook 11](../../notebooks/11_random_comparison_plots.ipynb), [hướng dẫn](../lez/RANDOM_COMPARISON_PLOTS.md) |
 | Bốc lại M0 từ dữ liệu nguồn | Python + NumPy/Matplotlib và các nguồn/bundle tương ứng | Mục 2–3, rồi notebook 10 |
@@ -44,11 +44,11 @@ Không có liên kết tải tự động một bản sao toàn bộ dữ liệu
 | `data/raw/sampling`, `data/interim/sampling` khi được cấu hình tham chiếu | Nguồn/cache dân cư, hoạt động, địa bàn cho chuẩn hóa phụ trợ |
 | `data/processed/network/<hash>` và các alias mạng/graph | Mạng xe máy và chuỗi cung |
 | `data/processed/normalization_2030/<hash>` | Cache phụ trợ cần cho `sampling_abc`; không thay định nghĩa LEZ-first |
-| `data/processed/sampling_abc/<hash>` | Pool 60, ma trận, overlap, walk và lớp mạng |
+| `data/processed/sampling_abc/<hash>` | Pool 360, ma trận, overlap, walk và lớp mạng |
 | `data/processed/selection_30/<hash>` | Bộ 30, gate, biến và manifest |
 | Báo cáo `reports/network`, `reports/sampling`, `reports/selection` tương ứng | Định vị đúng phiên bản và kiểm chứng đầu vào |
 
-M0 kiểm các bundle/hash và các tệp nguồn mà chúng tham chiếu, không chỉ một CSV 60 tuyến. Cách ít sai nhất là khôi phục nguyên bản sao dự án phù hợp rồi áp dụng mã nguồn; chỉ chép `candidate_routes.csv` hoặc các symlink không đủ. Các tài liệu nguồn nhỏ đã theo dõi có trong Git; kiểm lại hash thay vì tự thay bằng một bản cùng tên.
+M0 kiểm các bundle/hash và các tệp nguồn mà chúng tham chiếu, không chỉ một CSV 360 tuyến. Cách ít sai nhất là khôi phục nguyên bản sao dự án phù hợp rồi áp dụng mã nguồn; chỉ chép `candidate_routes.csv` hoặc các symlink không đủ. Các tài liệu nguồn nhỏ đã theo dõi có trong Git; kiểm lại hash thay vì tự thay bằng một bản cùng tên.
 
 Các báo cáo có thể chứa đường dẫn `work/...` hoặc đường dẫn tuyệt đối của lần chạy cũ. `input_path` xử lý được tiền tố `work/`; đường dẫn tuyệt đối trên máy khác cần được xử lý bằng quy trình khôi phục/chạy lại phù hợp. Không sửa đồng loạt raw/manifest để bỏ kiểm hash. Nếu chưa có bản sao, dựng lại từng nguồn theo cấu hình; kết quả mới phải được coi là một lượt mới, không tự nhận giống lượt đã lưu.
 

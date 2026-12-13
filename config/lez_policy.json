@@ -333,9 +333,9 @@
     "role": "comparison_only_notclassification"
   },
   "candidate_quota": {
-    "A": 20,
-    "B": 20,
-    "C": 20
+    "A": 120,
+    "B": 120,
+    "C": 120
   },
   "selection_quota": {
     "A_inside": 10,

@@ -1,8 +1,8 @@
 # M0: 1.000 bộ ngẫu nhiên để đối chứng bộ 30 hiện tại
 
-Đọc ngay [kết quả và dataset ngày 02/11/2026](../results/M0_2026_11_02.md) trên GitHub. Nếu muốn tái chạy từ nguồn, xem [máy mới](../setup/GETTING_STARTED.md); clone mã nguồn chưa có đủ bundle GIS.
+Đọc ngay [kết quả và dataset ngày 14/12/2026](../results/M0_N360.md) trên GitHub. Nếu muốn tái chạy từ nguồn, xem [máy mới](../setup/GETTING_STARTED.md); clone mã nguồn chưa có đủ bundle GIS.
 
-Chạy bằng **Python thường**, dùng NumPy; Matplotlib vẽ biểu đồ. Notebook cần thêm Jupyter/ipykernel của môi trường đang chọn. Bước M0 đọc dữ liệu đã lưu, không gọi lại API và không cần khởi động QGIS. Phải có các bundle mạng, 60 ứng viên, bộ 30 và gate đã kiểm tra trên máy; clone mã nguồn từ GitHub chưa có các bundle này.
+Chạy bằng **Python thường**, dùng NumPy; Matplotlib vẽ biểu đồ. Notebook cần thêm Jupyter/ipykernel của môi trường đang chọn. Bước M0 đọc dữ liệu đã lưu, không gọi lại API và không cần khởi động QGIS. Phải có các bundle mạng, 360 ứng viên, bộ 30 và gate đã kiểm tra trên máy; clone mã nguồn từ GitHub chưa có các bundle này.
 
 Mở `.../work/notebooks/10_random_baseline.ipynb`, chọn kernel Python thường có NumPy/Matplotlib và chạy từ trên xuống. Hoặc chạy trong thư mục `.../work`:
 
@@ -12,7 +12,7 @@ python3 scripts/lez/selection_random.py run
 python3 scripts/lez/selection_random.py status
 ```
 
-Thiết lập ở `.../work/config/selection_random.json`: `valid_samples=1000`, `random_seed=20261102`, `max_attempts=1000000`, lưu checkpoint mỗi 100 bộ hợp lệ. Muốn đổi số bộ hoặc seed thì sửa cấu hình **trước khi chạy**; kết quả được đưa vào bundle có hash khác. Seed và dữ liệu/mã nguồn/môi trường giống nhau tái lập cùng chuỗi bộ mẫu.
+Thiết lập ở `.../work/config/selection_random.json`: `valid_samples=1000`, `random_seed=20261112`, `max_attempts=1000000`, lưu checkpoint mỗi 100 bộ hợp lệ. Muốn đổi số bộ hoặc seed thì sửa cấu hình **trước khi chạy**; kết quả được đưa vào bundle có hash khác. Seed và dữ liệu/mã nguồn/môi trường giống nhau tái lập cùng chuỗi bộ mẫu.
 
 ## Quy trình
 
@@ -57,4 +57,4 @@ Bộ 30 gốc, raw OSM và các gate không bị cập nhật bởi M0. Đây ch
 
 ## Vẽ và phân tích biểu đồ riêng
 
-Mở [notebook 11](../../notebooks/11_random_comparison_plots.ipynb) khi chỉ cần đổi khoảng D, xem bảng tần suất hoặc vẽ D theo độ phủ/chiều dài. Notebook này đọc M0 đã lưu, không gọi lại bộ bốc ngẫu nhiên và không ghi vào bundle M0. Dùng Python thường có pandas, NumPy, Matplotlib và Seaborn; xem [hướng dẫn biểu đồ](RANDOM_COMPARISON_PLOTS.md). Nó cũng đọc được bản kết quả ngày 02/11 trong repo khi chưa có kết quả M0 tại máy.
+Mở [notebook 11](../../notebooks/11_random_comparison_plots.ipynb) khi chỉ cần đổi khoảng D, xem bảng tần suất hoặc vẽ D theo độ phủ/chiều dài. Notebook này đọc M0 đã lưu, không gọi lại bộ bốc ngẫu nhiên và không ghi vào bundle M0. Dùng Python thường có pandas, NumPy, Matplotlib và Seaborn; xem [hướng dẫn biểu đồ](RANDOM_COMPARISON_PLOTS.md). Nó cũng đọc được bản kết quả ngày 14/12 trong repo khi chưa có kết quả M0 tại máy.

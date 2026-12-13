@@ -17,7 +17,7 @@ M4/M5 không được chạy lại ngầm bằng cấu hình mới. Phải xác 
 
 ## Dữ liệu và điều kiện chung
 
-Dùng cùng pool 60 ứng viên A20/B20/C20, cùng ma trận 12 ô ABC × RC1–RC4, graph, lớp phần đường và gate đã lưu. Chọn đúng A10/B8/C12, tương ứng 18 trong/12 ngoài LEZ theo thuộc tính trong/ngoài đã ghi; không suy ra miền LEZ chỉ từ tên ABC.
+Dùng cùng pool 360 ứng viên A120/B120/C120, cùng ma trận 12 ô ABC × RC1–RC4, graph, lớp phần đường và gate đã lưu. Chọn đúng A10/B8/C12, tương ứng 18 trong/12 ngoài LEZ theo thuộc tính trong/ngoài đã ghi; không suy ra miền LEZ chỉ từ tên ABC.
 
 Kiểm tính liên tục/hướng đi, các gate tiền khảo sát đã lưu, quota và trùng hành lang vật lý từng cặp **nhỏ hơn 0,7**. Không nới điều kiện cho phương pháp bế tắc. Không bắt buộc các phương pháp phải đạt sẵn 11/12 ô: số ô được đại diện là kết quả đem so sánh. Giữ A×RC1 và mẫu số mạng dù chưa có tuyến ứng viên đại diện.
 
@@ -115,7 +115,7 @@ D và độ phủ khác mẫu số: D đếm chiều dài theo mỗi lượt đi
 2. Mở `work/notebooks/12_selection_benchmarks.ipynb` và chọn kernel **Python thường** có NumPy, pandas và ipykernel trong `requirements-notebook.txt`.
 3. Chạy cell thiết lập rồi cell kiểm tra đầu vào. Nếu thiếu bundle hoặc hash sai, dừng và khôi phục nguồn tương ứng.
 4. Với M2–M5, giữ `METHODS = ["M2", "M3", "M4", "M5"]` hoặc chọn phần cần chạy bằng `["M2"]` hay `["M3"]`; xem bảng chung, 30 ID từng bộ, kết quả khởi đầu và đường dẫn.
-5. Với M1 và M2b, sau cell thiết lập chạy mục 7–9. Nếu báo thiếu M2a phù hợp, chạy M2 riêng ở mục 2–3. M1/M2b dùng module và báo cáo riêng, không thêm vào `METHODS`. Trường `M1_status` cũ nếu còn hiện trong báo cáo M2–M5 không phản ánh trạng thái của M1 mới.
+5. Để chạy M1 và M2b, hoàn thành M2 ở mục 2–3 rồi chạy mục 7–9 trên cùng N360. Báo cáo M1 nằm riêng tại `reports/selection/latest_m1_benchmark.json`.
 
 Lời gọi tương đương trong Python, sau khi thư mục `work/scripts` đã nằm trên đường dẫn import:
 
@@ -140,32 +140,20 @@ Bảng chung dùng lại hàm chỉ tiêu của bộ 30: D toàn bộ/trong/ngo�
 
 Báo cáo M1 trả `metrics`, `target_purity_sum`, `selected_route_ids`, `targets`, `comparison`, `methods` và `paths`. Xem `methods["M2b"]["seed_runs"]` để đọc trạng thái từng khởi đầu. Bảng `comparison` đối chiếu M1/M2a/M2b theo D toàn bộ, D theo vùng, tổng độ tập trung vào ô mục tiêu, chiều dài lượt đi RC, tổng km, độ phủ, số ô và trùng hành lang. `paths` dẫn đến bảng từng ô, lịch sử, kết quả khởi đầu M2b và manifest; đọc cùng bản để truy vết.
 
-## Kết quả đối chiếu M1/M2a/M2b đã kiểm
+## Kết quả trên 360 ứng viên ngày 14/12/2026
 
-Trên cùng pool 60 và snapshot OSM `2026-10-01T00:00:00Z`, số suất RC1 → RC4 là **A: 0/2/3/5**, **B: 1/1/1/5**, **C: 1/2/4/5**. Cả M1 và M2b đạt các số suất này; cả 10 khởi đầu M2b hoàn thành. M2a giữ bộ gốc và chỉ phải đạt quota vùng A10/B8/C12.
+Mỗi phương án dưới đây có 30 tuyến. M2a là kết quả M2 dùng lại để đối chiếu với M1 và M2b. Xem [bộ chính N360](CAMPAIGN_N360.md) và [M0 với 1.000 bộ](../results/M0_N360.md).
 
-| Phương pháp | D toàn bộ | D vùng A | D vùng B | D vùng C | Tổng $P_i$ | RC phủ không trùng (km) | Tổng lượt đi (km) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | 0,411665 | 0,137437 | 0,271261 | 0,347197 | 21,7333 | 228,346 | 263,579 |
-| M2a | 0,377814 | 0,150000 | 0,350438 | 0,310093 | 19,2551 | 236,092 | 266,928 |
-| M2b | 0,370523 | 0,122375 | 0,240582 | 0,305036 | 19,7744 | 232,522 | 264,219 |
-
-M1 có tổng độ tập trung vào ô mục tiêu cao nhất, trong khi M2b có D thấp hơn ở lần chạy này. M2b cũng có D thấp hơn M2a dù thêm quota RC: ràng buộc thay đổi đường đi của thuật toán tham lam hữu hạn, không chứng minh bài toán với tập lựa chọn hẹp hơn có nghiệm tối ưu toàn cục tốt hơn. Các số là kết quả của phiên bản đã kiểm, không tự cập nhật khi chạy lại; xem bảng và manifest ở `paths` để truy vết.
-
-## Kết quả M2–M5 đã chạy ngày 05/11/2026
-
-Đối chiếu trên cùng pool 60, snapshot OSM **`2026-10-01T00:00:00Z`**, ma trận tham chiếu và quota **A10/B8/C12**. M2/M3 là lượt chọn mới; M4/M5 được trích, kiểm lại từ cùng lịch sử bộ 30 đã lưu.
-
-| Phương pháp | D toàn bộ | RC phủ không trùng (km) | Tổng chiều dài lượt đi, gồm connector (km) | Ô có đại diện vật chất |
+| Phương án | D | RC không trùng (km) | Hành trình (km) | Ô đạt ngưỡng |
 |---|---:|---:|---:|---:|
-| M2 — chỉ D | 0,377814 | 236,092404 | 266,927830 | 10/12 |
-| M3 — độ phủ | 0,485520 | 295,693278 | 338,357546 | 11/12 |
-| M4 — C1–C7 trước hoán đổi | 0,368532 | 241,557840 | 274,352009 | 11/12 |
-| M5 — C1–C7 sau hoán đổi | 0,365187 | 240,898856 | 274,031311 | 11/12 |
+| M1 | 0,160304 | 238,151 | 279,511 | 10/12 |
+| M2 | 0,110808 | 209,389 | 237,057 | 7/12 |
+| M2b | 0,122436 | 203,768 | 230,686 | 10/12 |
+| M3 | 0,380868 | 364,126 | 402,184 | 11/12 |
+| M4 | 0,102589 | 243,458 | 281,037 | 11/12 |
+| M5 | 0,082954 | 264,428 | 295,443 | 11/12 |
 
-M3 phủ nhiều km nhất nhưng D cao hơn, và tổng hành trình dài hơn M5 khoảng **23,47%**. Vì vậy M3 nằm ngoài cửa sổ chiều dài ±10% dùng cho đối chiếu mô tả phụ; vẫn phải giữ M3 trong bảng kết quả chính, không coi cửa sổ này là điều kiện loại phương pháp. M4→M5 giảm D đồng thời giảm nhẹ độ phủ: phải báo cả lợi ích và đánh đổi.
-
-M2 là lựa chọn tham lam từ hữu hạn khởi đầu, không phải bộ giải tối ưu toàn cục. Do đó M2 có D cuối cao hơn M4/M5 không mâu thuẫn với việc mỗi lượt của M2 chỉ tối thiểu D sau bổ sung. Không diễn giải kết quả này thành bằng chứng M5 tối ưu toàn cục hoặc tốt hơn toàn diện. Các số là một phiên bản chạy đã kiểm, không tự thay khi chạy lại; xem `paths` và manifest để truy vết lượt hiện hành.
+M5 có D thấp nhất trong bảng. So với M4, 15 hoán đổi làm giảm D và tăng phần RC không trùng, đồng thời kéo dài hành trình. M3 phủ nhiều km nhất và cũng cần di chuyển xa nhất. M2b phải giữ thêm số suất theo loại đường, đạt nhiều ô hơn M2a nhưng D cao hơn. Kết quả thuộc giai đoạn trước khảo sát.
 
 ## Diễn giải và phần chưa hoàn tất
 

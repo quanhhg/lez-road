@@ -26,7 +26,7 @@
   "oneway_feature": "fraction_of_route_length_on_parts_with_one_effective_motorcycle_direction_in_source_graph",
   "junction_feature": "distinct_visited_nodes_with_at_least_three_distinct_physical_graph_neighbors_OSM_proxy_no_complete_roundabout_conflation",
   "signals_feature": "unique_mapped_on_way_signal_nodes_visited_OSM_proxy_not_field_count",
-  "X_normalization": "fixed_minmax_fit_on_all_60_candidates_drop_constant_variables",
+  "X_normalization": "fixed_minmax_fit_on_all_360_candidates_drop_constant_variables",
   "C3_method": "fraction_of_fixed_feature_quartile_groups_not_yet_represented_in_selected_set",
   "C7_rubric": "2_new_primary_stratum_plus_2_new_primary_stratum_RC_pair_plus_1_fraction_new_material_cells",
   "minimum_cell_fraction": 0.3,
@@ -71,9 +71,9 @@
   "C6_neutral_assumption": 2.5,
   "feature_policy": "nine_features_with_explicit_models",
   "pool_quota": {
-    "A": 20,
-    "B": 20,
-    "C": 20
+    "A": 120,
+    "B": 120,
+    "C": 120
   },
   "intersection_quota": [
     {
@@ -106,5 +106,43 @@
   "required_material_cells": [],
   "zone_basis": "LEZ_first",
   "policy_config": "config/lez_policy.json",
-  "policy_version": "LEZ2027_2030_LEZ_FIRST_v1"
+  "policy_version": "LEZ2027_2030_LEZ_FIRST_v1",
+  "approved_selection": {
+    "name": "N360",
+    "experiment_fingerprint": "15a46be09d088c9d4cda5101d8c5fb838c96511b44612d7a8b936232c03e2c3c",
+    "route_ids": [
+      "B28",
+      "C118",
+      "A37",
+      "C39",
+      "C114",
+      "C83",
+      "C84",
+      "B78",
+      "C54",
+      "B11",
+      "C04",
+      "B88",
+      "C24",
+      "B102",
+      "C12",
+      "B95",
+      "C86",
+      "C08",
+      "B54",
+      "C104",
+      "B20",
+      "A36",
+      "A72",
+      "A97",
+      "A77",
+      "A10",
+      "A33",
+      "A103",
+      "A100",
+      "A29"
+    ],
+    "ordered_walks_digest": "618955e74ec481e93a0d15f77762d12ac7e51db7aa821d639354adadad628a12",
+    "D": 0.08295409629909459
+  }
 }

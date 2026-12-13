@@ -55,6 +55,11 @@ def _verified_pool(work, n, row, comparison, sampling_dir, selection_dir, sha):
     for name, expected in summary['input_hashes'].items():
         path = (sampling_dir / Path(name).name if name.startswith('experiment/sampling/')
                 else input_path(work, name))
+        # Historical experiments were run with the N60 configuration.
+        if name in ('work/config/sampling_abc.json', 'work/config/selection_30.json'):
+            archived = work / 'config/baselines/N60' / Path(name).name
+            if archived.is_file():
+                path = archived
         if sha(path.resolve()) != expected:
             raise ValueError(f'N{n}: Dữ liệu đã thay đổi sau khi kiểm tra: {name}.')
     weights = baseline.get('weights') or baseline['criteria']['document_weights']

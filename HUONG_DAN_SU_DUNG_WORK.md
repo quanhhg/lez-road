@@ -1,8 +1,12 @@
 # Hướng dẫn sử dụng dự án Hà Nội OSM — LEZ từ A đến Z
 
-Cập nhật theo các tệp hiện có ngày **02/11/2026**. Thư mục gốc được viết là **`.../work`**. Tài liệu này hướng dẫn chạy dự án hiện tại trên macOS, đọc kết quả và chuẩn bị khảo sát.
+**[Bộ khảo sát N360](docs/lez/CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
 
-**Thiết kế đang dùng:** sinh 60 ứng viên **A20/B20/C20**, chọn 30 đề xuất **A10/B8/C12**, tương ứng **18 trong / 12 ngoài LEZ 2030**. Bộ 30 đã được đề xuất từ dữ liệu bản đồ; khảo sát thực địa và xây dựng hai chu trình lái còn ở phía sau.
+Chạy [notebook 09](notebooks/09_automate_project.ipynb) để đồng bộ. Xem [hướng dẫn N360](docs/lez/CAMPAIGN_N360.md) để tìm lịch dự kiến, bảng 30 tuyến và tệp GPX được tạo trên máy.
+
+Cập nhật theo các tệp hiện có ngày **14/12/2026**. Thư mục gốc được viết là **`.../work`**. Tài liệu này hướng dẫn chạy dự án hiện tại trên macOS, đọc kết quả và chuẩn bị khảo sát.
+
+**Thiết kế đang dùng:** sinh 360 ứng viên **A120/B120/C120**, chọn 30 đề xuất **A10/B8/C12**, tương ứng **18 trong / 12 ngoài LEZ 2030**. Bộ 30 đã được đề xuất từ dữ liệu bản đồ; khảo sát thực địa và xây dựng hai chu trình lái còn ở phía sau.
 
 Đọc nhanh [tổng quan](docs/PROJECT_OVERVIEW.md), [mục lục tài liệu](docs/README.md) hoặc [bắt đầu trên máy mới](docs/setup/GETTING_STARTED.md). `.../work` là thư mục gốc repo, không bắt buộc phải có tên `work`. Các liên kết mã/tài liệu tính tương đối từ đây; vị trí đầu ra dưới `data/processed`, `reports` và `maps` cần được tạo hoặc khôi phục tại máy, không phải tệp luôn có sau clone. Trong các lệnh Terminal, dấu `...` chỉ là cách viết rút gọn vị trí thư mục, **không phải ký tự để chép vào lệnh**.
 
@@ -30,16 +34,16 @@ Cập nhật theo các tệp hiện có ngày **02/11/2026**. Thư mục gốc �
 | Bạn muốn làm gì? | Mở hoặc chạy gì? | Cần gọi API không? |
 |---|---|---|
 | Xem 30 tuyến được chọn, tên đường và trong/ngoài LEZ | `.../work/maps/routes/30_tuyen_LEZ2030.html` | Không cần tải lại dữ liệu |
-| Xem toàn bộ 60 ứng viên | `.../work/maps/routes/60_tuyen_LEZ2030.html` | Không cần tải lại dữ liệu |
+| Xem toàn bộ 360 ứng viên | `.../work/maps/routes/360_tuyen_LEZ2030.html` | Không cần tải lại dữ liệu |
 | Đọc ảnh hoặc danh sách tuyến | PNG và CSV trong `.../work/maps/routes` | Không |
 | Xem tiến độ OSM | Notebook 01: thiết lập → kiểm tra cấu hình/tiến độ → tổng kết | Không |
 | Xem ranh giới và phân tầng đã chuẩn hóa | Notebook 03 | Mặc định không |
-| Xem hoặc chạy lại bộ 60 bằng cache | Notebook 05, giữ `REBUILD_LEZ_SCOPE=False`, `FORCE=False` | Không |
+| Xem hoặc chạy lại bộ 360 bằng bộ nhớ đệm | Notebook 05, giữ `force=False` | Không |
 | Xem hoặc chạy lại lựa chọn 30 | Notebook 06, giữ `force=False` | Không |
 | Điều phối các bước đã tích hợp sau khi có mạng/cache chuẩn hóa | Notebook 09 | Không |
 | So 1.000 bộ ngẫu nhiên với bộ 30 cố định | Notebook 10 hoặc `selection_random.py run` | Không; không cần QGIS đang chạy |
 | Vẽ/đổi khoảng D và xem hồi quy mô tả | Notebook 11; đọc M0 có sẵn hoặc bản công bố trong repo | Không; không cần QGIS hoặc bốc lại mẫu |
-| Chạy M1–M3 và đối chiếu M4/M5 đã lưu | Notebook 12; dùng cùng pool 60, ma trận và gate | Không; Python thường, không khởi động QGIS |
+| Chạy M1–M3 và đối chiếu M4/M5 đã lưu | Notebook 12; dùng cùng pool 360, ma trận và gate | Không; Python thường, không khởi động QGIS |
 | Chuẩn bị/nhập bằng chứng, cập nhật và chọn lại | Notebook 07 | Không |
 | Nhập chuyến/GPS, kiểm chất lượng và T5 | Notebook 08 hoặc 09 | Không |
 | Dựng lại mạng sau khi thay dữ liệu hoặc quy tắc xe máy | Notebook 04 | Không khi dùng nguồn đã lưu và `fetch_sources=False` |
@@ -52,7 +56,7 @@ Trình duyệt có thể không hiện bản đồ khi mở HTML qua chế độ
 
 ~~~bash
 open maps/routes/30_tuyen_LEZ2030.html
-open maps/routes/60_tuyen_LEZ2030.html
+open maps/routes/360_tuyen_LEZ2030.html
 ~~~
 
 <a id="cau-truc"></a>
@@ -79,7 +83,7 @@ open maps/routes/60_tuyen_LEZ2030.html
 ├── reports/                      Báo cáo tiến độ, kiểm tra, nhật ký
 ├── maps/
 │   ├── hanoi_tiles/               Lưới tải và ảnh kiểm tra phạm vi tải
-│   └── routes/                    Bản đồ và danh sách 30/60 tuyến
+│   └── routes/                    Bản đồ và danh sách 30/360 tuyến
 ├── docs/                         Hướng dẫn chuyên sâu từng phần
 ├── tests/                        Kiểm tra mã bằng dữ liệu kiểm thử
 └── backups/                      Các bản lưu trước những lần sửa/sắp xếp
@@ -113,7 +117,7 @@ Một **bundle** là thư mục kết quả của một phiên bản xử lý, c
 | Báo cáo/bản đồ lưới được đặt ở đâu? | [.../work/data/hanoi_tiles/project_layout.json](data/hanoi_tiles/project_layout.json) và module `project_paths.py` |
 | Mạng xe máy hiện tại có gì? | `.../work/reports/network/latest_network_report.json` |
 | Hồ sơ chuẩn hóa V/N lịch sử, nguồn phụ trợ của bộ ABC? | `.../work/reports/sampling/latest_normalization_2030.json` |
-| Bộ 60 ABC hiện hành? | `.../work/reports/sampling/latest_sampling_abc.json` |
+| Bộ 360 ABC hiện hành? | `.../work/reports/sampling/latest_sampling_abc.json` |
 | Bộ 30 hiện hành và chỉ tiêu? | `.../work/reports/selection/latest_selection_30.json` |
 | Đối chứng M0 mới nhất? | `.../work/reports/selection/latest_random_baseline.json` |
 | Độ nhạy trên pool cố định? | `.../work/reports/selection/latest_sensitivity.json` |
@@ -138,10 +142,10 @@ Trong `tiles.csv`, `query_file` và `response_dir` được tính tương đối
 | `lez/access.py`, `network.py`, `graph.py`, `routing.py` | Quyền xe máy, hình học, graph có hướng, tìm đường |
 | `lez/policy_boundaries.py` | Đa giác ranh giới LEZ-first hiện hành và nguồn chính sách |
 | `lez/normalization_2030.py`, `boundary_review.py` | Chuẩn hóa/phân tầng V/N phụ trợ, truy vết lịch sử |
-| `lez/abc_boundaries.py`, `sampling_abc.py` | Vùng ABC, ma trận và sinh 60 ứng viên |
+| `lez/abc_boundaries.py`, `sampling_abc.py` | Vùng ABC, ma trận và sinh 360 ứng viên |
 | `lez/selection_30.py`, `selection_metrics.py`, `selection_gates.py` | Kiểm điều kiện, tính biến/điểm, chọn 30 và dự phòng |
-| `lez/export_route_maps.py` | Xuất bản đồ có tên đường cho 30/60 tuyến |
-| `lez/project_automation.py` | Điều phối từ pool 60 đến khảo sát/chuyến đo; cần nguồn mạng/chuẩn hóa trước |
+| `lez/export_route_maps.py` | Xuất bản đồ có tên đường cho 30/360 tuyến |
+| `lez/project_automation.py` | Điều phối từ pool 360 đến khảo sát/chuyến đo; cần nguồn mạng/chuẩn hóa trước |
 | `lez/selection_sensitivity.py` | Độ nhạy trên pool và bộ 30 cố định |
 | `lez/selection_random.py` | M0: bốc đều theo quota, checkpoint và so sánh bộ 30 |
 | `lez/selection_benchmarks.py` | M2/M3 bằng Python; kiểm/trích M4/M5 từ lịch sử đã lưu; đầu ra riêng |
@@ -160,28 +164,28 @@ Người sử dụng thông thường chạy notebook hoặc CLI đã hướng d
 
 ### 3.1. ABC và LEZ là hai thuộc tính riêng
 
-| Nhóm | Không gian nghiên cứu | Ứng viên 60 | Đề xuất 30 | Nhóm LEZ dùng cho bộ tuyến hiện tại |
+| Nhóm | Không gian nghiên cứu | Ứng viên 360 | Đề xuất 30 | Nhóm LEZ dùng cho bộ tuyến hiện tại |
 |---|---|---:|---:|---|
-| A | KV1/KV2/KV3 thí điểm LEZ 2027 tại Hoàn Kiếm/Cửa Nam | 20 | 10 | Trong LEZ 2030 |
-| B | LEZ 2030 trừ A: phần Vành đai 1 chưa thuộc A và phần mở rộng đến Vành đai 3 | 20 | 8 | Trong LEZ 2030 |
-| C | Phần Hà Nội ngoài LEZ 2030 của phiên bản nghiên cứu | 20 | 12 | Ngoài LEZ 2030 |
-| Tổng | | 60 | 30 | Bộ 60: 40 trong/20 ngoài; bộ 30: 18 trong/12 ngoài |
+| A | KV1/KV2/KV3 thí điểm LEZ 2027 tại Hoàn Kiếm/Cửa Nam | 120 | 10 | Trong LEZ 2030 |
+| B | LEZ 2030 trừ A: phần Vành đai 1 chưa thuộc A và phần mở rộng đến Vành đai 3 | 120 | 8 | Trong LEZ 2030 |
+| C | Phần Hà Nội ngoài LEZ 2030 của phiên bản nghiên cứu | 120 | 12 | Ngoài LEZ 2030 |
+| Tổng | | 360 | 30 | Bộ 360: 240 trong/120 ngoài; bộ 30: 18 trong/12 ngoài |
 
 A **không phải toàn Vành đai 1**. B gồm cả phần Vành đai 1 chưa thuộc A và phần đến Vành đai 3; không chỉ các tuyến trên đường Vành đai 2. Định nghĩa theo nguồn đóng băng trong `config/lez_policy.json`, không phải tra cứu chính sách cập nhật theo ngày đọc. Trong dữ liệu, `sampling_zone` giữ A/B/C; `group` và `lez2030_group` giữ trạng thái LEZ. Pool hiện tại lấy A/B giao phần trong LEZ và C giao phần ngoài LEZ; hình học toàn tuyến phải đáp ứng cả hai lớp.
 
 Ma trận sinh/chọn chính có **12 ô = 3 nhóm ABC × 4 loại RC**. Các tầng V1–V5, N1–N10 và ma trận chuẩn hóa 60 ô vẫn được giữ để đối chiếu chi tiết; chúng không còn là quota bắt buộc phải có đủ 15 tầng trong bộ 30 ABC.
 
-### 3.2. Trạng thái đã đối chiếu ngày 02/11/2026
+### 3.2. Trạng thái đã đối chiếu ngày 14/12/2026
 
 | Phần việc | Kết quả hiện có | Giới hạn cần nhớ |
 |---|---|---|
 | OSM theo ô | 183/183 ô `done`, audit không còn pending/failed/heavy | Đây là dữ liệu gốc theo snapshot, không phải số liệu khảo sát hiện tại |
 | Mạng xe máy | Graph có 306.525 node, 708.233 cung, 192 quy tắc rẽ | Quyền đi còn mang tính dự kiến theo OSM; mạng pháp lý cuối chưa được xác nhận |
 | Chuẩn hóa LEZ/V/N | Có bundle và báo cáo chuẩn hóa nghiên cứu | Hình học đối chiếu chưa được xác nhận là GIS pháp lý chính thức |
-| Sinh 60 ABC | A20/B20/C20; không còn mục tiêu sinh tuyến thất bại | 60 tuyến vẫn cần kiểm tra thực địa |
-| Chọn 30 | A10/B8/C12, đúng 18 trong/12 ngoài; có 30 tuyến dự phòng | Trạng thái `proposed_for_survey`, chưa khóa bộ cuối |
-| Bản đồ | Có HTML/PNG/CSV cho cả 30 và 60 | Đọc manifest để đối chiếu với bộ tuyến sau mỗi lần chạy mới |
-| M0 | 1.000 bộ hợp lệ, seed 20261102; 0/1.000 bộ có D ≤ bộ gốc | Đối chứng mô tả trên cùng pool; không phải p-value bằng 0 |
+| Sinh 360 ABC | A120/B120/C120; không còn mục tiêu sinh tuyến thất bại | 360 tuyến vẫn cần kiểm tra thực địa |
+| Chọn 30 | A10/B8/C12, đúng 18 trong/12 ngoài; có 330 tuyến dự phòng | Trạng thái `proposed_for_survey`, chưa khóa bộ cuối |
+| Bản đồ | Có HTML/PNG/CSV cho cả 30 và 360 | Đọc manifest để đối chiếu với bộ tuyến sau mỗi lần chạy mới |
+| M0 | 1.000 bộ hợp lệ, seed 20261112; 0/1.000 bộ có D ≤ bộ gốc | Đối chứng mô tả trên cùng pool; không phải p-value bằng 0 |
 | Độ nhạy | 114 kịch bản: 113 hoàn thành, 1 ca thiếu quota định trước | Chưa bao gồm đầy đủ thay đa giác ranh giới; đối chứng riêng tại notebook 12: M1/M2b đối chiếu M2a đã lưu, M2/M3 chạy độc lập, M4/M5 trích lịch sử đã kiểm |
 | Khảo sát / T2 / T3 | Có mã, phiếu/GPX, lịch 180 tổ hợp / 360 lượt đề xuất | Chưa có tổ hợp được đếm đã đo; mục tiêu số chuyến/ngày còn chờ chốt |
 | GPS / T5 / chu trình | Có xử lý chuyến và công thức; báo cáo thực 0 chuyến / 0 điểm GPS | Chưa có kết quả đo hoặc chu trình thực nghiệm |
@@ -190,7 +194,7 @@ Snapshot OSM đang dùng là **`2026-10-01T00:00:00Z`**. Tính chiều dài/di�
 
 Hình học Vành đai 1/3 là **proxy kỹ thuật có truy vết nguồn**. Phần khép kín phía bắc Vành đai 3 có dải bất định 2.000 m được loại khỏi tuyến. Các kết quả “thuần vùng” hiện tại được kiểm theo phạm vi nghiên cứu đã lưu, không tự xác nhận một đa giác pháp lý.
 
-Các số ở mục này là ảnh chụp kiểm tra ngày 02/11/2026. Ngày cập nhật hướng dẫn không đổi ngày snapshot OSM hoặc ngày kiểm chính sách nguồn. Pool còn thiếu A×RC1; giữ đủ 12 ô/mẫu số và báo 11/12 ô có tuyến. Xem [giới hạn A×RC1](docs/lez/A_RC1_LIMITATION.md). Sau khi thay đầu vào hoặc chạy phiên bản mới, đọc lại các báo cáo `latest_*.json`.
+Các số ở mục này là ảnh chụp kiểm tra ngày 14/12/2026. Ngày cập nhật hướng dẫn không đổi ngày snapshot OSM hoặc ngày kiểm chính sách nguồn. Pool còn thiếu A×RC1; giữ đủ 12 ô/mẫu số và báo 11/12 ô có tuyến. Xem [giới hạn A×RC1](docs/lez/A_RC1_LIMITATION.md). Sau khi thay đầu vào hoặc chạy phiên bản mới, đọc lại các báo cáo `latest_*.json`.
 
 <a id="moi-truong"></a>
 
@@ -299,14 +303,14 @@ Thiết lập môi trường + khôi phục/kiểm tra các nguồn
         ↓
 03 xem/kiểm đa giác LEZ-first; có cache chuẩn hóa phụ trợ cần thiết
         ↓
-05 sinh 60 → 06 chọn 30
+05 sinh 360 → 06 chọn 30
         ├── 10: M0 trên pool và bộ 30 cố định → 11: biểu đồ M0
         ├── 12: M1/M2b đối chiếu M2a; M2/M3 độc lập; đọc lịch sử M4/M5
         ├── Độ nhạy tiền khảo sát
         └── 07: bằng chứng/cập nhật → 08: GPS/QC/T5 → T3
 ~~~
 
-**04 đứng trước phần hình học 03 trong một lượt dựng mới.** Notebook 09 điều phối các bước đã tích hợp từ pool 60 đến dữ liệu đo; nó cần mạng và cache chuẩn hóa tồn tại trước, không tự thay toàn bộ bước tải/khởi tạo nguồn. M0 chạy riêng, chưa tích hợp vào 09.
+**04 đứng trước phần hình học 03 trong một lượt dựng mới.** Notebook 09 điều phối các bước đã tích hợp từ pool 360 đến dữ liệu đo; nó cần mạng và cache chuẩn hóa tồn tại trước, không tự thay toàn bộ bước tải/khởi tạo nguồn. M0 chạy riêng, chưa tích hợp vào 09.
 
 `sampling_abc` vẫn đọc bundle `normalization_2030` làm nguồn Hà Nội và kiểm tra bổ trợ. Nếu cache này thiếu thì phải khôi phục hoặc dựng theo cấu hình nguồn. Việc dùng bundle phụ trợ không có nghĩa phân A/B/C lại theo dân cư hoặc theo phạm vi LEZ điều chỉnh cũ.
 
@@ -367,13 +371,13 @@ Module khử trùng đối tượng giữa các ô, dựng đoạn vật lý, x�
 
 Hiện còn 27.597 đoạn và 212 quan hệ hạn chế cần rà soát; `final_legal_network_ready=false`. Dựng xong graph chưa xác nhận quyền xe máy trên thực địa.
 
-Một số thông báo cuối 04 như `stage_a_complete` thuộc hồ sơ A/C cũ; đọc tiến độ ABC từ báo cáo 05/06. Đoạn Markdown cũ về quota 20/40 ở cuối 04 không phải quota hiện hành.
+Một số thông báo cuối 04 như `stage_a_complete` thuộc hồ sơ A/C cũ; đọc tiến độ ABC từ báo cáo 05/06. Cuối notebook 04 có hướng dẫn chuyển sang N360.
 
 ### 5.5. Notebook 03 — đa giác ranh giới LEZ-first
 
 Tệp: [.../work/notebooks/03_boundaries.ipynb](notebooks/03_boundaries.ipynb).
 
-Phần đầu notebook đọc `config/lez_policy.json`, kiểm nguồn/hash, gọi worker `policy_boundaries` để dựng và xem đa giác A/B/C trong thư mục tạm; hiển thị diện tích, dải bất định và cờ `official_gis_verified`. Không sinh 60 hoặc chọn 30, không tự thay nguồn pháp lý bằng một hình vẽ.
+Phần đầu notebook đọc `config/lez_policy.json`, kiểm nguồn/hash, gọi worker `policy_boundaries` để dựng và xem đa giác A/B/C trong thư mục tạm; hiển thị diện tích, dải bất định và cờ `official_gis_verified`. Không sinh 360 hoặc chọn 30, không tự thay nguồn pháp lý bằng một hình vẽ.
 
 1. Kiểm mạng/nguồn và runtime; hoàn thiện 04 trước nếu mạng thiếu.
 2. Chạy phần LEZ-first để xem nguồn, hình học và giới hạn.
@@ -382,7 +386,7 @@ Phần đầu notebook đọc `config/lez_policy.json`, kiểm nguồn/hash, g�
 
 Nếu cache phụ trợ thiếu, đọc [chuẩn hóa](docs/lez/NORMALIZATION_2030.md), kiểm nguồn mạng/dân cư/hoạt động trước khi dựng. Không sửa `config/lez_policy.json` để cho phép dịch ranh giới theo dân cư nhằm đủ quota.
 
-### 5.6. Notebook 05 — sinh 60 ứng viên ABC
+### 5.6. Notebook 05 — sinh 360 ứng viên ABC
 
 Tệp: [.../work/notebooks/05_sampling_2030.ipynb](notebooks/05_sampling_2030.ipynb).
 
@@ -391,13 +395,13 @@ Tên tệp còn chứa “2030”; logic sinh tuyến hiện tại gọi **`lez.
 1. Chạy thiết lập, đọc cấu hình và preflight.
 2. Giữ `REBUILD_LEZ_SCOPE=False`: đọc cache chuẩn hóa phụ trợ đã lưu. Cờ này còn tên lịch sử; chỉ bật True khi chủ động dựng lại cache phụ trợ và các kết quả phụ thuộc. Phân A/B/C hiện hành vẫn theo `lez_policy.json`, không theo phạm vi điều chỉnh dân cư cũ.
 3. Xem ma trận mạng; có 12 ô ABC×RC và bảng chi tiết V/N bổ sung.
-4. Giữ `FORCE=False`, chạy cell sinh 60.
+4. Giữ `force=False`, chạy cell sinh 360.
 5. Xem CSV, số tuyến theo A/B/C và LEZ, mục tiêu thất bại, overlap, D và bản đồ.
 6. Nếu bị ngắt, chạy cell tiếp tục với `force=False`.
 
-Kết quả cần đạt: 60 ID duy nhất, **A20 trong/B20 trong/C20 ngoài**, đúng nguồn/hash, toàn tuyến thuần nhóm, liên tục và đúng hướng/rẽ. Mục tiêu RC của một tuyến không đồng nghĩa toàn tuyến chỉ có một loại đường.
+Kết quả cần đạt: 360 ID duy nhất, **A120 trong/B120 trong/C120 ngoài**, đúng nguồn/hash, toàn tuyến thuần nhóm, liên tục và đúng hướng/rẽ. Mục tiêu RC của một tuyến không đồng nghĩa toàn tuyến chỉ có một loại đường.
 
-Hình học và chuỗi cung/neo được lưu cùng bộ 60. Trạng thái `geometry_quota_achieved_pending_validation` nói đã đủ quota hình học, phần xác minh thực địa vẫn còn.
+Hình học và chuỗi cung/neo được lưu cùng bộ 360. Trạng thái `geometry_quota_achieved_pending_validation` nói đã đủ quota hình học, phần xác minh thực địa vẫn còn.
 
 ### 5.7. Notebook 06 — chọn 30, đọc điểm và chuẩn bị khảo sát
 
@@ -406,10 +410,10 @@ Tệp: [.../work/notebooks/06_select_30_routes.ipynb](notebooks/06_select_30_rou
 **Đầu vào:** `latest_sampling_abc.json` và [.../work/config/selection_30.json](config/selection_30.json).
 
 1. Chạy thiết lập và đọc cấu hình. `parent_report` phải là `reports/sampling/latest_sampling_abc.json`.
-2. Chạy preflight kiểm bundle 60, nguồn/hash, quota và runtime.
+2. Chạy preflight kiểm bundle 360, nguồn/hash, quota và runtime.
 3. Chạy lựa chọn với `force=False`; cell tiếp tục cũng dùng giá trị này.
 4. Xem bảng **thực tế** từ `selected_routes.csv`: 30 ID duy nhất, **18 trong/12 ngoài**, giao chéo **A-trong 10/B-trong 8/C-ngoài 12**.
-5. Xem biến thô/mô hình/X chuẩn hóa, điều kiện G1–G6, phân loại toàn bộ 60 và 30 dự phòng.
+5. Xem biến thô/mô hình/X chuẩn hóa, điều kiện G1–G6, phân loại toàn bộ 360 và 330 dự phòng.
 6. Xem lịch sử lựa chọn, swap, độ nhạy, ma trận mạng–mẫu và checklist khảo sát.
 7. Notebook 09 tự chạy độ nhạy mở rộng sau khi chọn 30 và xem kết quả ở mục 4; mục 7a–7c notebook 06 dùng để chạy riêng bằng Python + NumPy. Chạy lại cùng cell để tiếp tục cache từng kịch bản. Đọc [work/docs/lez/SENSITIVITY.md](docs/lez/SENSITIVITY.md) và `work/reports/selection/latest_sensitivity.json`; kết quả giả lập không cập nhật thực địa hoặc tự thay bộ 30.
 
@@ -431,7 +435,7 @@ Giữ đo thử, ví dụ giả và khảo sát chính theo nhãn riêng. Đầu
 
 ### 5.10. Notebook 09 — điều phối các bước hiện có
 
-Tệp: [.../work/notebooks/09_automate_project.ipynb](notebooks/09_automate_project.ipynb). Chạy cell thiết lập → kiểm tra → chạy toàn bộ → xem tiến độ. Bộ điều phối dùng cache 60/30, chạy độ nhạy mở rộng, bản đồ, biểu mẫu/bằng chứng/cập nhật, T2, dữ liệu thực và T3/T5. Nguồn mạng/cache chuẩn hóa và runtime GIS phải có trước.
+Tệp: [.../work/notebooks/09_automate_project.ipynb](notebooks/09_automate_project.ipynb). Chạy cell thiết lập → kiểm tra → chạy toàn bộ → xem tiến độ. Bộ điều phối dùng cache 360/30, chạy độ nhạy mở rộng, bản đồ, biểu mẫu/bằng chứng/cập nhật, T2, dữ liệu thực và T3/T5. Nguồn mạng/cache chuẩn hóa và runtime GIS phải có trước.
 
 Ở mục 2, `MEASUREMENTS_DIR = None` dùng thư mục từ `config/trip_processing.json`; hoặc chọn một thư mục chứa `trips.csv` và `gps_points.csv`. Mục 8/9 dùng lại nguồn này qua `T3_MEASUREMENTS_DIR` và `T5_MEASUREMENTS_DIR`; sau khi đổi nguồn, chạy lại các cell phụ thuộc hoặc restart từ đầu. `OBSERVATIONS_CSV` là nguồn bằng chứng quan sát riêng.
 
@@ -439,17 +443,17 @@ Mục 4 xem độ nhạy; mục 7 T2; mục 8 T3; mục 9 T5. Chưa có dữ li�
 
 ### 5.11. Notebook 10 — M0, 1.000 bộ ngẫu nhiên
 
-Tệp: [.../work/notebooks/10_random_baseline.ipynb](notebooks/10_random_baseline.ipynb). Chọn Python thường, chạy từ trên xuống: kiểm dữ liệu/hash → bốc và đánh giá → đọc thống kê → xem biểu đồ/CSV. Không gọi HTTP hoặc khởi động QGIS; cần bundle mạng, pool 60, bộ 30 và gate tương ứng đã lưu.
+Tệp: [.../work/notebooks/10_random_baseline.ipynb](notebooks/10_random_baseline.ipynb). Chọn Python thường, chạy từ trên xuống: kiểm dữ liệu/hash → bốc và đánh giá → đọc thống kê → xem biểu đồ/CSV. Không gọi HTTP hoặc khởi động QGIS; cần bundle mạng, pool 360, bộ 30 và gate tương ứng đã lưu.
 
 Mỗi bộ gồm A-trong 10/B-trong 8/C-ngoài 12; không lặp ID trong bộ. Loại toàn bộ bộ vi phạm điều kiện chung rồi bốc lại đến đủ 1.000 bộ hợp lệ. Không ép số ô vật chất, không tối ưu D và không loại các bộ giống nhau giữa các lần bốc độc lập.
 
-Số bộ/seed ở `config/selection_random.json`; lưu checkpoint mỗi 100 bộ hợp lệ, dùng lại cache khi hash đạt. Chạy lại cùng lệnh để tiếp tục. Đổi cấu hình tạo phiên bản khác. Xem [protocol M0](docs/lez/RANDOM_BASELINE.md) và [kết quả lưu trên GitHub](docs/results/M0_2026_11_02.md).
+Số bộ/seed ở `config/selection_random.json`; lưu checkpoint mỗi 100 bộ hợp lệ, dùng lại cache khi hash đạt. Chạy lại cùng lệnh để tiếp tục. Đổi cấu hình tạo phiên bản khác. Xem [protocol M0](docs/lez/RANDOM_BASELINE.md) và [kết quả lưu trên GitHub](docs/results/M0_N360.md).
 
 ### 5.12. Notebook 11 — biểu đồ so sánh các bộ 30
 
 Tệp: [.../work/notebooks/11_random_comparison_plots.ipynb](notebooks/11_random_comparison_plots.ipynb). Dùng **Python thường** có pandas, NumPy, Matplotlib và Seaborn; không cần kernel PyQGIS. Chạy từ trên xuống: chọn nguồn/tham số → kiểm hash và đọc M0 → xem thống kê/bảng khoảng D → vẽ hai hình → xuất PNG/SVG và bảng.
 
-- `SOURCE="auto"` ưu tiên `reports/selection/latest_random_baseline.json` khi có; nếu con trỏ không tồn tại thì đọc bản công bố ngày 02/11/2026. Có con trỏ nhưng dữ liệu hỏng hoặc bộ 30 tại máy đã đổi thì dừng để kiểm tra, không âm thầm chuyển bản cũ. `SOURCE="published"` dùng bản công bố có nhãn phiên bản riêng.
+- `SOURCE="auto"` ưu tiên M0 tại máy và dùng bản lưu N360 khi chưa có kết quả. `published` đọc N360 trực tiếp. `published_n60` mở đối chứng N60. Nếu dữ liệu tại máy hỏng hoặc danh sách khác bộ đã chốt, chạy lại notebook 09 rồi 10.
 - `BIN_WIDTH=0.02` chia D thành các khoảng rộng 0,02; có thể dùng 0,05. `HIST_STAT` chọn `"count"` hoặc `"percent"`. Khoảng chỉ để trình bày, không phải ngưỡng đạt.
 - `X_METRIC="unique_rc_coverage_fraction"` vẽ D theo độ phủ RC không trùng (%); dùng `"traversed_length_m"` để vẽ theo tổng lượt đi (km). `FIT_LINE=True` vẽ đường hồi quy mô tả chỉ từ các bộ ngẫu nhiên; bộ đã chọn là điểm tham chiếu, không tham gia khớp.
 - Xuất dưới `work/reports/selection/plots/<hash>/`, tách khỏi nguồn M0. Sau khi đổi tham số, chạy lại các cell phụ thuộc hoặc Run All trước khi xuất. Bản M0 trong repo đọc được sau clone mà không có graph/GIS.
@@ -510,11 +514,11 @@ python3 scripts/lez/sampling_abc.py run --work .
 python3 scripts/lez/selection_30.py run --work .
 ~~~
 
-Lệnh `normalization_2030.py run` dựng **cache phụ trợ/lịch sử**, không phải thay định nghĩa LEZ-first; có thể bỏ qua nếu cache phụ trợ hợp lệ. Phần LEZ-first hiện hành được kiểm ở notebook 03 và được module sinh 60 dựng theo cấu hình. Không thêm `--force` cho một lần tiếp tục thông thường. Lệnh `normalization_2030.py run` mặc định không fetch; chỉ thêm `--fetch` khi đã chủ động cần bổ sung nguồn dân cư/hoạt động. Lệnh `pipeline.py run` không ghi `--stage` sẽ mặc định `all`; vì vậy dùng đầy đủ câu lệnh mạng ở trên.
+Lệnh `normalization_2030.py run` dựng **cache phụ trợ/lịch sử**, không phải thay định nghĩa LEZ-first; có thể bỏ qua nếu cache phụ trợ hợp lệ. Phần LEZ-first hiện hành được kiểm ở notebook 03 và được module sinh 360 dựng theo cấu hình. Không thêm `--force` cho một lần tiếp tục thông thường. Lệnh `normalization_2030.py run` mặc định không fetch; chỉ thêm `--fetch` khi đã chủ động cần bổ sung nguồn dân cư/hoạt động. Lệnh `pipeline.py run` không ghi `--stage` sẽ mặc định `all`; vì vậy dùng đầy đủ câu lệnh mạng ở trên.
 
 Các lệnh `run` là controller gọi runtime đã đăng ký. `build`, `export`, `precompute` hoặc `--worker` ở một số module là nhánh xử lý chuyên sâu, có thể đòi hỏi PyQGIS trực tiếp; không dùng chúng thay cho `run` bằng Python thường.
 
-### 6.4. Xuất lại bản đồ 30/60
+### 6.4. Xuất lại bản đồ 30/360
 
 Sau khi 05/06 hoàn thành, chạy cell này trong notebook đã có `WORK` và đường dẫn import `scripts`:
 
@@ -619,7 +623,7 @@ print("LEZ:", SELECTED["group"].value_counts().to_dict())
 print("ABC × LEZ:", SELECTED.groupby(["sampling_zone", "group"]).size().to_dict())
 ~~~
 
-Đọc bộ 60 và biến toàn bộ ứng viên:
+Đọc bộ 360 và biến toàn bộ ứng viên:
 
 ~~~python
 SAMPLING = json.loads(
@@ -627,20 +631,20 @@ SAMPLING = json.loads(
 )
 CANDIDATES = pd.read_csv(input_path(WORK, SAMPLING["paths"]["route_csv"]))
 VARIABLES = pd.read_csv(input_path(WORK, REPORT["paths"]["variables"]))
-print("60 ứng viên:", CANDIDATES["sampling_zone"].value_counts().to_dict())
+print("360 ứng viên:", CANDIDATES["sampling_zone"].value_counts().to_dict())
 display(VARIABLES.head())
 ~~~
 
 `input_path` xử lý tiền tố `work/` trong báo cáo. Nếu nối thẳng `WORK / "work/data/..."`, bạn sẽ tạo đường dẫn sai dạng `.../work/work/data/...`.
 
-### 7.2. Bộ 60: các tệp quan trọng
+### 7.2. Bộ 360: các tệp quan trọng
 
 Các tên sau nằm trong bundle từ `latest_sampling_abc.json`:
 
 | Tệp | Khi nào đọc? |
 |---|---|
 | `candidate_routes.csv` | ID, ABC, LEZ, RC mục tiêu, chiều dài và thông tin quota |
-| `candidate_routes.gpkg` | Hình học 60 tuyến và các điểm neo |
+| `candidate_routes.gpkg` | Hình học 360 tuyến và các điểm neo |
 | `candidate_walks.json`, `route_arcs.csv` | Chuỗi đoạn/cung và thứ tự đường đi |
 | `anchors.csv` | Tọa độ điểm neo; chưa tự là điểm dừng an toàn |
 | `network_matrix.csv`, `sample_matrix.csv` | Cơ cấu mạng/mẫu ở 12 ô ABC×RC |
@@ -658,8 +662,8 @@ Các tên sau nằm trong bundle từ `latest_selection_30.json`:
 | Tệp | Khi nào đọc? |
 |---|---|
 | `selected_routes.csv` | Bộ 30, biến và điểm trong bối cảnh cuối |
-| `candidate_classification.csv` | Đánh giá toàn bộ 60, cờ được chọn và điều kiện |
-| `reserve_routes.csv` | 30 còn lại, gợi ý thay và D nếu thay |
+| `candidate_classification.csv` | Đánh giá toàn bộ 360, cờ được chọn và điều kiện |
+| `reserve_routes.csv` | 330 còn lại, gợi ý thay và D nếu thay |
 | `selected_routes.gpkg` | Tuyến được chọn, dự phòng, toàn bộ đánh giá, neo |
 | `selected_route_arcs.csv`, `selected_walks.json` | Chuỗi đường đi để đối chiếu khi khảo sát |
 | `route_variables.csv`, `route_variables.gpkg` | Biến thô, mô hình, cờ thiếu và biến GIS |
@@ -710,7 +714,7 @@ Giữ các bộ cũ để đối chiếu. Không chép CSV lịch sử vào ngu�
 
 Notebook 12 trả về `paths` chỉ thư mục kết quả, bảng chung, kết quả từng phương pháp, báo cáo và manifest riêng. Gọi `benchmark_status(ROOT)` để đọc trạng thái mới nhất; kết quả M2–M5 không ghi đè bộ 30, M0 hoặc độ nhạy. M1/M2b có `paths` riêng với bảng M1/M2a/M2b, bảng từng ô, lịch sử khởi đầu M2b và manifest.
 
-Bundle M0 có `random_sets.csv/json` (30 ID/chỉ tiêu từng bộ), `metric_summary.csv`, `route_frequency.csv`, `D_distribution.png`, protocol/hash và checkpoint. Bản chọn ngày 02/11 có ở [docs/results](docs/results/M0_2026_11_02.md), đọc được sau clone; nó không thay con trỏ `latest` tại máy.
+Bundle M0 có `random_sets.csv/json` (30 ID/chỉ tiêu từng bộ), `metric_summary.csv`, `route_frequency.csv`, `D_distribution.png`, protocol/hash và checkpoint. Kết quả N360 ngày 14/12 có ở [docs/results](docs/results/M0_N360.md), đọc được sau clone; nó không thay con trỏ `latest` tại máy.
 
 <a id="ban-do"></a>
 
@@ -723,8 +727,8 @@ Trong `.../work/maps/routes`:
 | Tệp | Nội dung |
 |---|---|
 | `30_tuyen_LEZ2030.html` / `.png` | 30 tuyến được đề xuất, tên tuyến/đường, ABC và LEZ |
-| `60_tuyen_LEZ2030.html` / `.png` | 60 ứng viên |
-| `30_tuyen_danh_sach.csv`, `60_tuyen_danh_sach.csv` | Danh sách tiện đọc đối chiếu bản đồ |
+| `360_tuyen_LEZ2030.html` / `.png` | 360 ứng viên |
+| `30_tuyen_danh_sach.csv`, `360_tuyen_danh_sach.csv` | Danh sách tiện đọc đối chiếu bản đồ |
 | `route_maps_manifest.json`, `export_check.json` | Nguồn, hash, kết quả xuất và kiểm không sửa nguồn |
 
 CSV ở `maps` là bản xuất phục vụ xem. CSV trong bundle và báo cáo `latest` mới là nguồn cho logic chọn tuyến. Sau khi sửa cấu hình/chọn lại, xuất lại bản đồ để chúng cùng phiên bản.
@@ -822,7 +826,7 @@ D(S)     = 0,5 × tổng |q_S(h,k) − q(h,k)|
 
 D càng nhỏ thì cơ cấu mẫu càng gần cơ cấu mạng theo chỉ tiêu này. **D không phải tỷ lệ đường đã khảo sát**. D trong/ngoài có mẫu số mạng/mẫu riêng từng nhóm LEZ. Đường nối được tách khỏi mẫu số RC của D.
 
-Kết quả đã đối chiếu ngày 02/11/2026: D bộ 30 = **0,365187**; chiều dài lượt đi toàn bộ **274,031 km**, riêng RC **263,170 km**. Độ phủ RC duy nhất **240,899 km / 22.425,963 km = 1,074196%**; có tuyến ở **11/12 ô**, thiếu A×RC1. Đủ quota không tự chứng minh đại diện toàn diện. M0 có D trung bình **0,542052**, thấp nhất **0,414540**, 0/1.000 bộ có D ≤ bộ gốc; đây là đối chứng mô tả, không phải p-value bằng 0.
+Kết quả đã đối chiếu ngày 14/12/2026: D bộ 30 = **0,082954**; chiều dài lượt đi toàn bộ **295,443 km**, riêng RC **288,343 km**. Độ phủ RC duy nhất **264,428 km / 22.425,963 km = 1,179117%**; có tuyến ở **11/12 ô**, thiếu A×RC1. Đủ quota không tự chứng minh đại diện toàn diện. M0 có D trung bình **0,502398**, thấp nhất **0,307738**, 0/1.000 bộ có D ≤ bộ gốc; đây là đối chứng mô tả, không phải p-value bằng 0.
 
 Ngưỡng `target_cell_min_fraction=0.3` là tỷ lệ chiều dài ô mục tiêu trong một tuyến, không phải yêu cầu phủ 30% mạng của ô đó.
 
@@ -838,11 +842,11 @@ Ngưỡng `target_cell_min_fraction=0.3` là tỷ lệ chiều dài ô mục ti�
 | `signals_per_km` | Node tín hiệu OSM được tuyến đi qua / km | Chỉ báo bản đồ, chưa là kiểm đếm hiện trường |
 | `P_oneway` | Tỷ lệ chiều dài có một hướng xe máy hiệu dụng theo graph | Tách khỏi `P_osm_oneway`, không chỉ đọc thẻ một chiều chung |
 
-Vector X có 4 biến RC + số làn + giới hạn tốc độ + mật độ nút + mật độ tín hiệu + một chiều = **9 biến**. X chuẩn hóa min–max trên toàn bộ 60; biến hằng không đóng góp khoảng cách.
+Vector X có 4 biến RC + số làn + giới hạn tốc độ + mật độ nút + mật độ tín hiệu + một chiều = **9 biến**. X chuẩn hóa min–max trên toàn bộ 360; biến hằng không đóng góp khoảng cách.
 
 Thiếu thẻ OSM được giữ NULL/NaN. Các cột `lanes_known_length_fraction`, `maxspeed_known_length_fraction` cho biết phần chiều dài có thẻ. `lanes_scoring_model`, `maxspeed_scoring_model` là mô hình phục vụ chấm điểm, có cột tỷ lệ ước tính riêng; mô hình dùng median theo RC và fallback đã lưu.
 
-Trong bộ 30 đã kiểm ngày 02/11: làn có 4 tuyến không có thẻ, 24 có một phần và 2 đủ thẻ theo chiều dài; maxspeed có 6 tuyến không có thẻ, 24 có một phần và 0 đủ thẻ. Đây là mức đầy đủ của bản đồ, không phải số thông số đã đo.
+Trong bộ N360, theo chiều dài lượt đi của 30 tuyến, **87,04%** thiếu số làn dạng số và **88,42%** thiếu tốc độ giới hạn dạng số. Đây là mức thiếu của dữ liệu bản đồ. Cần kiểm tra ngoài thực địa.
 
 ### 9.3. Điều kiện bắt buộc G1–G6
 
@@ -893,13 +897,13 @@ Các giá trị overlap là chiều dài phần vật lý chung; ngưỡng 50% l
 | `sampling_boundary_policy.json` | Phạm vi nghiên cứu LEZ và chính sách phần sát ranh giới |
 | `sampling_2030.json` | Nguồn dân cư/hoạt động, V/N và chuẩn hóa; không phải quota sinh ABC hiện hành |
 | `ring_boundaries.json` | Proxy Vành đai 1/3, đường khép kín, vùng bất định |
-| `sampling_abc.json` | 60 mục tiêu ABC, RC, chiều dài, neo và điều kiện sinh |
-| `selection_30.json` | Nguồn 60, quota 18/12 và 10/8/12, C1–C7, trọng số, swap, độ nhạy |
+| `sampling_abc.json` | 60 mục tiêu gốc, 10 lượt mở rộng mỗi lượt 30 mục tiêu. Dùng `sampling_abc.configuration(WORK)` để đọc đủ 360 mục tiêu theo đúng thứ tự. |
+| `selection_30.json` | Nguồn 360, quota 18/12 và 10/8/12, C1–C7, trọng số, swap, độ nhạy |
 | `boundary_sources.json`, `legal_pdf_sources.json` | Nguồn đối chiếu/lưu hồ sơ; không tự là đa giác LEZ đã xác minh |
 
 Các dữ liệu dân cư/hoạt động trong chuẩn hóa là nguồn/mô hình theo phiên bản đã lưu, không tự trở thành quan sát thực địa trên từng tuyến.
 
-**Quota hiện tại có kiểm tra cứng trong mã.** Nếu thật sự đổi A20/B20/C20 hoặc A10/B8/C12, chỉ sửa JSON là chưa đủ: phải cập nhật validator, test, notebook, tài liệu và xuất lại bộ phụ thuộc. Không chỉnh một CSV đầu ra để vượt kiểm tra.
+**Danh sách khảo sát có kiểm tra phiên bản.** Thay đổi thiết kế cần một lượt phân tích riêng và phê duyệt lại danh sách, chuỗi cung, D và cấu hình trước khi phát hành lịch mới. Không sửa CSV kết quả để thay đổi bộ chính.
 
 ### 10.2. Đổi đầu vào thì chạy lại từ đâu?
 
@@ -982,7 +986,7 @@ Notebook 07 và bước cập nhật trong 09 đã có nhập/kiểm bằng ch�
 
 | Hiện tượng | Nguyên nhân cần kiểm | Cách xử lý |
 |---|---|---|
-| M0 báo thiếu bundle/gate sau clone | Repo không chứa bundle GIS lớn | Khôi phục đúng mạng + pool 60 + bộ 30 + cache/nguồn phụ thuộc; đọc hướng dẫn máy mới |
+| M0 báo thiếu bundle/gate sau clone | Repo không chứa bundle GIS lớn | Khôi phục đúng mạng + pool 360 + bộ 30 + cache/nguồn phụ thuộc; đọc hướng dẫn máy mới |
 | `dyld`, `Library not loaded`, kernel không khởi động | Interpreter còn nhưng framework/ứng dụng QGIS gốc đã mất/đổi đường dẫn | Khôi phục QGIS tương thích, kiểm Python đi kèm rồi đăng ký lại; dùng Python thường cho M0 |
 | M0 `max_attempts` | Chưa bốc đủ số bộ hợp lệ trong giới hạn | Xem số bộ/bộ bị loại và điều kiện; định trước cấu hình lượt mới, không nới tiêu chuẩn sau khi xem D |
 | Nhật ký tổng còn `running` từ ngày cũ | Lượt trước dừng hoặc nhật ký chưa cập nhật | Xem thời gian, bước cuối và trạng thái từng module; không coi là tiến trình đang chạy |
@@ -1036,7 +1040,7 @@ Notebook và tài liệu có thể dùng đường dẫn tương đối, nhưng 
 |---|---|
 | Tổng quan / máy mới | [Tổng quan](docs/PROJECT_OVERVIEW.md), [máy mới](docs/setup/GETTING_STARTED.md), [mục lục](docs/README.md) |
 | Biểu đồ D và hồi quy mô tả | [Notebook 11](notebooks/11_random_comparison_plots.ipynb), [hướng dẫn biểu đồ](docs/lez/RANDOM_COMPARISON_PLOTS.md) |
-| M0 và kết quả lưu trong repo | [Hướng dẫn M0](docs/lez/RANDOM_BASELINE.md), [kết quả ngày 02/11](docs/results/M0_2026_11_02.md) |
+| M0 và kết quả lưu trong repo | [Hướng dẫn M0](docs/lez/RANDOM_BASELINE.md), [kết quả ngày 14/12](docs/results/M0_N360.md) |
 | M1–M5 trên dữ liệu đã lưu | [Notebook 12](notebooks/12_selection_benchmarks.ipynb), [công thức và quy tắc](docs/lez/SELECTION_BENCHMARKS.md) |
 | Điều phối / khảo sát / GPS / T5 | [Điều phối](docs/lez/PROJECT_AUTOMATION.md), [bằng chứng](docs/lez/FIELD_WORKFLOW.md), [GPS](docs/lez/TRIP_PROCESSING.md), [T3](docs/lez/SURVEY_COVERAGE.md), [T5](docs/lez/OPERATING_METRICS.md) |
 | Cài/chọn kernel | [.../work/docs/setup/PYQGIS_SETUP.md](docs/setup/PYQGIS_SETUP.md) |
@@ -1044,7 +1048,7 @@ Notebook và tài liệu có thể dùng đường dẫn tương đối, nhưng 
 | Lưới tải và cấu trúc Overpass | [.../work/docs/overpass/README.md](docs/overpass/README.md) |
 | Tổng quan GIS/ABC | [.../work/docs/lez/README.md](docs/lez/README.md) |
 | Chuẩn hóa LEZ/V/N | [.../work/docs/lez/NORMALIZATION_2030.md](docs/lez/NORMALIZATION_2030.md) |
-| Sinh 60 ABC | [.../work/docs/lez/SAMPLING_ABC.md](docs/lez/SAMPLING_ABC.md) |
+| Sinh 360 ABC | [.../work/docs/lez/SAMPLING_ABC.md](docs/lez/SAMPLING_ABC.md) |
 | Chọn 30 và công thức chi tiết | [.../work/docs/lez/SELECTION_30.md](docs/lez/SELECTION_30.md) |
 | Kế hoạch nghiên cứu tổng thể | [.../work/docs/plans/LEZ_python_direct_api_plan.md](docs/plans/LEZ_python_direct_api_plan.md) |
 | Các tài liệu chuyên đề nguồn | `.../work/data/raw/research`, kèm `source_requirements.json` |
@@ -1055,9 +1059,9 @@ Một số tài liệu có phần lịch sử và lệnh chạy từ **thư mụ
 
 - [ ] Mở đúng `.../work`, notebook trong `notebooks`; chọn kernel.
 - [ ] Restart nếu vừa chuyển thư mục/đổi kernel/sửa module; chạy cell thiết lập.
-- [ ] Đọc các báo cáo hiện hành và cấu hình; xác nhận nguồn 60 là ABC.
+- [ ] Đọc các báo cáo hiện hành và cấu hình; xác nhận nguồn 360 là ABC.
 - [ ] Nếu dùng kết quả có sẵn, xem bảng/bản đồ; nếu chạy lại, giữ `force=False`.
-- [ ] Kiểm số thật: bộ 60 A20/B20/C20; bộ 30 A10/B8/C12, 18 trong/12 ngoài.
+- [ ] Kiểm số thật: bộ 360 A120/B120/C120; bộ 30 A10/B8/C12, 18 trong/12 ngoài.
 - [ ] Đối chiếu hình học, ma trận, biến thiếu, điều kiện và các giới hạn thực địa.
 - [ ] Sau thay dữ liệu/chọn tuyến, xuất lại bản đồ và kiểm phiên bản.
 - [ ] Nhập quan sát vào bản riêng; giữ nguồn gốc, ID, ngày đo và trạng thái chính sách.

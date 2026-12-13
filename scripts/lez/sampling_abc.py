@@ -20,14 +20,32 @@ RC_CLASSES = ('RC1','RC2','RC3','RC4')
 ZONES = ('A','B','C')
 
 
+def ordered_walks_digest(walks):
+    return digest([[w['route_id'], w['arc_ids']] for w in walks])
+
+
 def configuration(work=WORK):
     work=Path(work)
     options=json.loads((work/'config/sampling_abc.json').read_text())
     targets=options['targets']
-    if len({t['route_id'] for t in targets}) != 60 or Counter(t['sampling_zone'] for t in targets) != options['candidate_quota']:
-        raise ValueError('Expected 60 unique candidates, 20 in each A/B/C')
-    if options['candidate_quota'] != dict(A=20,B=20,C=20):
-        raise ValueError('Current user design requires 20 A / 20 B / 20 C')
+    quota=options['candidate_quota']
+    block=options.get('expansion_block')
+    if block:
+        # A single stream preserves corridor penalties from the N60 prefix.
+        templates={(t['sampling_zone'],t['rc_target']):t for t in targets}
+        counts=Counter(t['sampling_zone'] for t in targets)
+        if counts != dict.fromkeys(ZONES,20) or any(len(block[z])!=10 for z in ZONES):
+            raise ValueError('Invalid baseline or expansion block')
+        for start in range(20,quota['A'],10):
+            for z in ZONES:
+                for offset,rc in enumerate(block[z],1):
+                    row=dict(templates[z,rc],route_id=f'{z}{start+offset:02}')
+                    row.pop('original_rc_target',None)
+                    targets.append(row)
+    if (set(quota)!=set(ZONES) or len(set(quota.values()))!=1
+            or len({t['route_id'] for t in targets}) != len(targets)
+            or Counter(t['sampling_zone'] for t in targets) != quota):
+        raise ValueError('Candidate IDs and configured A/B/C quotas disagree')
     for t in targets:
         if t['stratum_id'] != t['sampling_zone'] or t['rc_target'] not in RC_CLASSES or t['group'] != ('outside' if t['sampling_zone']=='C' else 'inside'):
             raise ValueError('ABC target must carry an explicit compatible 2030 group')
@@ -229,8 +247,11 @@ def build_candidates(work,directory,options,context,crs,overlay):
     composition_result['sample_rc_domain_m']={g:sum(l for r in routes if r['group']==g for pid in r['part_ids'] for h,k,l in meta[pid]['cells'] if k in RC_CLASSES) for g in ['inside','outside']}
     zone_counts=Counter(r['sampling_zone'] for r in routes)
     counts=Counter(r['group'] for r in routes)
-    report={'created_routes':len(routes),'inside':counts['inside'],'outside':counts['outside'],'requested_inside':40,'requested_outside':20,'sampling_zone_counts':dict(zone_counts),'requested_zone_counts':options['candidate_quota'],
-            'geometry_quota_achieved':dict(zone_counts)==options['candidate_quota'] and counts['inside']==40 and counts['outside']==20,'verified_measurement_quota_achieved':False,
+    if options.get('candidate_walks_digest') and ordered_walks_digest(routes)!=options['candidate_walks_digest']:
+        raise ValueError('Generated candidate IDs or ordered arcs differ from the approved pool')
+    expected=Counter(t['group'] for t in options['targets'])
+    report={'created_routes':len(routes),'inside':counts['inside'],'outside':counts['outside'],'requested_inside':expected['inside'],'requested_outside':expected['outside'],'sampling_zone_counts':dict(zone_counts),'requested_zone_counts':options['candidate_quota'],
+            'geometry_quota_achieved':dict(zone_counts)==options['candidate_quota'] and counts==expected,'verified_measurement_quota_achieved':False,
             'all_walks_direction_continuity_turn_checked':True,'all_routes_pure_in_frozen_sampling_scope':True,
             'all_targets_cell_fraction_at_least':options['route_design']['target_cell_min_fraction'],
             'duplicate_corridor_sets':len(routes)-len({frozenset(r['part_ids']) for r in routes}),
@@ -361,6 +382,10 @@ def execute(work=WORK,force=False):
             if candidates['geometry_quota_achieved']:
                 outputs=[p.name for p in directory.iterdir() if p.is_file() and not p.name.startswith('.') and p.name!='manifest.json']
                 commit_manifest(directory,fingerprint,result,outputs)
+        if options.get('candidate_walks_digest'):
+            walks=json.loads((directory/'candidate_walks.json').read_text())
+            if ordered_walks_digest(walks)!=options['candidate_walks_digest']:
+                raise ValueError('Cached route pool does not match the approved pool')
         for name,target in [('sampling_abc.gpkg','sampling_zones.gpkg'),('network_parts_abc.gpkg','network_parts.gpkg'),('candidate_routes_abc.gpkg','candidate_routes.gpkg')]:
             publish_link(work,name,directory/target)
         atomic_json(work/'reports/sampling/latest_sampling_abc.json',result)

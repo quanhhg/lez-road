@@ -1,21 +1,23 @@
 # Tổng quan dự án khảo sát xe máy Hà Nội theo LEZ
 
-Cập nhật ngày **02/11/2026**, theo mã nguồn và báo cáo đã lưu của dự án. Mục tiêu là xây dựng một bộ tuyến có thể truy vết và kiểm tra để tổ chức khảo sát xe máy trong/ngoài LEZ, sau đó thu dữ liệu vận hành phục vụ nghiên cứu chu trình lái.
+**[Bộ khảo sát N360](lez/CAMPAIGN_N360.md)** gồm 10 tuyến A, 8 tuyến B và 12 tuyến C. N60 được giữ riêng để đối chứng.
+
+Cập nhật ngày **14/12/2026**, theo mã nguồn và báo cáo đã lưu của dự án. Mục tiêu là xây dựng một bộ tuyến có thể truy vết và kiểm tra để tổ chức khảo sát xe máy trong/ngoài LEZ, sau đó thu dữ liệu vận hành phục vụ nghiên cứu chu trình lái.
 
 ## Câu hỏi và đơn vị phân tích
 
-Ở bước chọn tuyến, dự án tìm một tập 30 tuyến từ pool 60 ứng viên đáp ứng phân vùng/quota, có cơ cấu chiều dài đường gần mạng tham chiếu, hạn chế trùng và bổ sung đặc trưng. Ở bước thực địa, mỗi chuyến đo là một lần chạy tuyến với thời gian, thiết bị, điều kiện và chuỗi điểm GPS/tốc độ riêng.
+Ở bước chọn tuyến, dự án tìm một tập 30 tuyến từ pool 360 ứng viên đáp ứng phân vùng/quota, có cơ cấu chiều dài đường gần mạng tham chiếu, hạn chế trùng và bổ sung đặc trưng. Ở bước thực địa, mỗi chuyến đo là một lần chạy tuyến với thời gian, thiết bị, điều kiện và chuỗi điểm GPS/tốc độ riêng.
 
 | Đối tượng | Vai trò |
 |---|---|
 | Ô tải OSM | Chia truy vấn HTTP, không phải tuyến khảo sát |
 | Phần đường vật lý | Đơn vị chiều dài mạng và độ phủ duy nhất |
 | Cung có hướng / lượt đi | Kiểm chiều, rẽ, liên tục; một phần vật lý có thể được đi nhiều lần |
-| Tuyến ứng viên | Chuỗi cung có thứ tự, ID A01–C20, ABC, LEZ, RC và điểm neo |
+| Tuyến ứng viên | Chuỗi cung có thứ tự, ID A01–A120, B01–B120 và C01–C120, ABC, LEZ, RC và điểm neo |
 | Bộ 30 | Đơn vị đánh giá D, độ phủ, đa dạng và các quota |
 | Chuyến / điểm đo | Dữ liệu thực nghiệm, tách khỏi thông tin OSM và mô hình chấm điểm |
 
-`tiles.csv` là danh mục ô tải, không phải dataset tổng hợp 60 tuyến. Dataset ứng viên xuất ở `candidate_routes.csv`; dataset được chọn ở `selected_routes.csv` trong bundle tương ứng.
+`tiles.csv` là danh mục ô tải, không phải dataset tổng hợp 360 tuyến. Dataset ứng viên xuất ở `candidate_routes.csv`; dataset được chọn ở `selected_routes.csv` trong bundle tương ứng.
 
 ## Phạm vi không gian và mẫu
 
@@ -23,10 +25,10 @@ Các đa giác ranh giới nghiên cứu được dựng theo nguồn chính sá
 
 | Nhóm | Định nghĩa của phiên bản hiện tại | Pool | Bộ đề xuất |
 |---|---|---:|---:|
-| A | KV1/KV2/KV3 thí điểm LEZ 2027 tại Hoàn Kiếm/Cửa Nam | 20 | 10 |
-| B | LEZ 2030 trừ A, bao gồm phần trong Vành đai 1 chưa thuộc A và phần mở rộng đến Vành đai 3 | 20 | 8 |
-| C | Hà Nội ngoài LEZ 2030 | 20 | 12 |
-| Tổng | Bộ 30 có 18 trong / 12 ngoài LEZ 2030 | 60 | 30 |
+| A | KV1/KV2/KV3 thí điểm LEZ 2027 tại Hoàn Kiếm/Cửa Nam | 120 | 10 |
+| B | LEZ 2030 trừ A, bao gồm phần trong Vành đai 1 chưa thuộc A và phần mở rộng đến Vành đai 3 | 120 | 8 |
+| C | Hà Nội ngoài LEZ 2030 | 120 | 12 |
+| Tổng | Bộ 30 có 18 trong / 12 ngoài LEZ 2030 | 360 | 30 |
 
 Ma trận tham chiếu giữ đủ **12 ô ABC × RC1–RC4**, kể cả ô chưa có tuyến. Trong pool hiện tại, A×RC1 không có hành lang đủ điều kiện sinh tuyến sau kiểm tra thuần vùng và loại dải bất định. Có chiều dài mạng RC1 giao A không đồng nghĩa có tuyến đủ điều kiện trong A. Xem [giới hạn A×RC1](lez/A_RC1_LIMITATION.md).
 
@@ -39,7 +41,7 @@ flowchart TD
     API[Overpass HTTP] --> RAW[Raw JSON + query + manifest]
     RAW --> NET[04: khử trùng / mạng xe máy / graph]
     NET --> AREA[03: đa giác ranh giới LEZ-first]
-    AREA --> POOL[05: ma trận RC + 60 ứng viên]
+    AREA --> POOL[05: ma trận RC + 360 ứng viên]
     POOL --> PICK[06: gates / X / C1-C7 / 30 đề xuất]
     PICK --> SENS[Độ nhạy trên pool cố định]
     PICK --> M0[10: M0 ngẫu nhiên phân tầng]
@@ -77,22 +79,22 @@ Trong D, phần dùng chung được đếm theo mỗi lượt đi; connector đ
 
 | Phần | Có mã/chức năng | Bằng chứng hiện có |
 |---|---|---|
-| OSM / mạng / 60 / 30 | Có | 183 ô hợp lệ, snapshot 01/10/2026; 60 và 30 đạt quota kỹ thuật |
-| C1–C7 + swap | Có | D bộ 30 `0.36518658692754424`, 2 swap được nhận |
-| M0 | Có, độc lập notebook 10 | 1.000 bộ hợp lệ, seed `20261102`; [kết quả](results/M0_2026_11_02.md) |
+| OSM / mạng / 360 / 30 | Có | 183 ô hợp lệ, snapshot 01/10/2026; 360 và 30 đạt quota kỹ thuật |
+| C1–C7 + swap | Có | D bộ 30 `0.08295409629909459`, 15 lượt hoán đổi được chấp nhận |
+| M0 | Có, độc lập notebook 10 | 1.000 bộ hợp lệ, seed `20261112`; [kết quả](results/M0_N360.md) |
 | Độ nhạy tiền khảo sát | Có | 114 kịch bản, 113 hoàn thành và 1 ca thiếu quota định trước |
 | T2 | Có | Chỉ dẫn/GPX/phiếu đã xuất; còn chờ rà soát thực địa |
 | T3 | Có | 180 tổ hợp, 360 lượt dự kiến; 0 tổ hợp được đếm đã đo; mục tiêu chuyến/ngày chưa chốt |
 | GPS và T5 | Có | Báo cáo dữ liệu thực có 0 chuyến / 0 điểm; công thức có kiểm bằng ví dụ tách riêng |
 | GIS chính thức / đo thực | Cần đầu vào | `official_gis_verified=false`, `measurement_verified=false` |
 
-Các số này là ảnh chụp kiểm tra ngày 02/11/2026. Xem `latest_*` tại máy để biết phiên bản hiện hành; nhật ký điều phối tổng có thể cũ hoặc dừng giữa chừng, không thay báo cáo từng bước.
+Các số này là ảnh chụp kiểm tra ngày 14/12/2026. Xem `latest_*` tại máy để biết phiên bản hiện hành; nhật ký điều phối tổng có thể cũ hoặc dừng giữa chừng, không thay báo cáo từng bước.
 
 ## Đối chứng M0 và giới hạn diễn giải
 
 M0 bốc đều, độc lập trong các nhóm quota A-trong 10/B-trong 8/C-ngoài 12; không lặp ID trong một bộ. Loại toàn bộ bộ vi phạm điều kiện cứng chung rồi bốc lại đến đủ 1.000 bộ hợp lệ. Không sửa bộ bằng swap, không lọc theo D hoặc ép có 11 ô. Bộ giống nhau giữa các lần độc lập được giữ lại theo thiết kế.
 
-D ngẫu nhiên trung bình `0.542052`, nhỏ nhất `0.414540`; không có bộ nào trong 1.000 bộ có D không lớn hơn `0.365187` của bộ gốc. Đây là thống kê mô tả trên pool cố định; không phải p-value bằng 0 hoặc bằng chứng đại diện mọi tuyến Hà Nội. Các phân vị M0 là phân phối bộ ngẫu nhiên, không phải khoảng tin cậy cho mạng Hà Nội.
+D ngẫu nhiên trung bình `0.502398`, nhỏ nhất `0.307738`; không có bộ nào trong 1.000 bộ có D không lớn hơn `0.082954` của bộ gốc. Đây là thống kê mô tả trên pool cố định; không phải p-value bằng 0 hoặc bằng chứng đại diện mọi tuyến Hà Nội. Các phân vị M0 là phân phối bộ ngẫu nhiên, không phải khoảng tin cậy cho mạng Hà Nội.
 
 Độ nhạy hiện có không bao gồm đầy đủ việc thay đa giác ranh giới, sinh lại pool và so trên một mạng tham chiếu chung; nó không thay thế các phương pháp đối chứng độc lập. Notebook 12 chạy M2/M3 và kiểm/trích M4/M5 từ cùng lịch sử chọn tuyến; mục M1/M2b dùng quota tuyến theo vùng × RC và đối chiếu với M2a đã lưu và kiểm lại. Xem [hướng dẫn đối chứng](lez/SELECTION_BENCHMARKS.md).
 

@@ -120,6 +120,13 @@ def source_bundle(work, cfg):
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate candidate route IDs")
     selected_ids = report["selected_route_ids"]
+    active = read_json(resolve(work, cfg["selection_config"]))
+    if active.get("approved_selection"):
+        if len(ids) != sum(active["pool_quota"].values()) or selected_ids != active["approved_selection"]["route_ids"]:
+            raise ValueError("Field source is not the approved candidate pool and roster")
+        parent = read_json(resolve(work, cfg["sampling_report"]))
+        if resolve(work, parent["paths"]["directory"]) != resolve(work, report["source_bundle"]):
+            raise ValueError("Field source and candidate pool belong to different runs")
     if len(selected_ids) != 30 or len(set(selected_ids)) != 30 or not set(selected_ids) <= set(ids):
         raise ValueError("Selection must contain 30 distinct real candidate routes")
     actual = Counter(r["sampling_zone"] + "_" + r["lez2030_group"]
@@ -130,7 +137,7 @@ def source_bundle(work, cfg):
     parent_dir = resolve(work, payload["parent_directory"])
     walk_path = parent_dir / "candidate_walks.json"
     walks = read_json(walk_path)
-    if {r["route_id"] for r in walks} != set(ids):
+    if len(walks) != len(ids) or {r["route_id"] for r in walks} != set(ids):
         raise ValueError("Candidate walk IDs differ from classification")
     fingerprint = hashlib.sha256(json.dumps({"report": sha(report_path),
         "classification": sha(classification), "walks": sha(walk_path),
@@ -153,7 +160,9 @@ def route_contracts(work, bundle):
     trip_module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = trip_module
     spec.loader.exec_module(trip_module)
-    source = trip_module.route_sources(work)
+    source = trip_module.route_sources(work, bundle["report_path"])
+    if set(source["routes"]) != set(bundle["selected_ids"]):
+        raise ValueError("Field and GPS selections differ")
     graph_hash = source["hashes"][source["graph"]]
     network_hash = source["hashes"][source["network"]]
     contracts = {}

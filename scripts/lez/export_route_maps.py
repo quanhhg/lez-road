@@ -47,6 +47,8 @@ def _native_export(work, output):
     COLORS = {'inside': '#176cb1', 'outside': '#c45d17'}
     selection = json.loads((WORK / 'reports/selection/latest_selection_30.json').read_text())
     options = json.loads((WORK / 'config/selection_30.json').read_text())
+    quota = options['pool_quota']
+    size = sum(quota.values())
     sampling_report_path = input_path(WORK, options['parent_report'])
     sampling = json.loads(sampling_report_path.read_text())
     selected_path = input_path(WORK, selection['paths']['geometry'])
@@ -55,7 +57,7 @@ def _native_export(work, output):
     network_path = (WORK / 'data/processed/network.gpkg').resolve()
     admin_path = (WORK / 'data/processed/admin_units.gpkg').resolve()
     protected = [selected_path, candidate_path, zones_path, network_path, admin_path,
-                 WORK / 'reports/selection/latest_selection_30.json', sampling_report_path, WORK / 'config/selection_30.json']
+                 WORK / 'reports/selection/latest_selection_30.json', sampling_report_path, WORK / 'config/selection_30.json', Path(__file__).resolve(), Path(__file__).with_name('route_map_template.html')]
     before_hashes = {str(p): file_hash(p) for p in protected}
     for path in (selected_path, candidate_path):
         manifest = json.loads((path.parent / 'manifest.json').read_text())
@@ -131,7 +133,7 @@ def _native_export(work, output):
     for f in all_routes.getFeatures():
         rid = str(f['route_id']); original = info[rid]; geometry = f.geometry()
         if bytes(geometry.asWkb()) != bytes(original.geometry().asWkb()) or f['group'] != original['group']:
-            raise ValueError('Current 60 differs from the source of the selected 30: ' + rid)
+            raise ValueError('Candidate pool differs from the source of the selected 30: ' + rid)
         if geometry.isEmpty() or not geometry.isGeosValid(): raise ValueError('Invalid route ' + rid)
         group = str(f['group']); zone = str(f['sampling_zone']); domain = inside_geometry if group == 'inside' else outside_geometry
         abc_outside_length = geometry.difference(abc_geometry[zone].buffer(0.001, 8)).length()
@@ -152,7 +154,7 @@ def _native_export(work, output):
                   'mid_metric': [middle.x(), middle.y()]}
         source_geometries[rid] = QgsGeometry(geometry); records.append(record)
     records.sort(key=lambda r: r['route_id'])
-    assert len(records) == 60 and {z: sum(r['sampling_zone'] == z for r in records) for z in 'ABC'} == {'A':20,'B':20,'C':20}
+    assert len(records) == size and {z: sum(r['sampling_zone'] == z for r in records) for z in 'ABC'} == quota
 
 
     def poly_path(geometry, transform):
@@ -248,18 +250,34 @@ def _native_export(work, output):
         p.drawText(65, 105, f'{total} TUYẾN ' + ('ĐƯỢC CHỌN' if total == 30 else 'TRONG BỘ ỨNG VIÊN') + ' · LEZ 2030')
         ni = sum(r['group'] == 'inside' for r in rows); no = total - ni
         p.setFont(QFont('Arial', 25)); p.drawText(65, 166, f"{ni} trong LEZ / {no} ngoài LEZ · A {sum(r['sampling_zone']=='A' for r in rows)} / B {sum(r['sampling_zone']=='B' for r in rows)} / C {sum(r['sampling_zone']=='C' for r in rows)} · OSM 01/10/2026")
-        p.setFont(QFont('Arial', 26, QFont.Weight.Bold)); p.drawText(70, 240, 'Toàn Hà Nội — tên tuyến ngoài'); p.drawText(2070, 240, 'Phóng to nhóm trong'); p.drawText(3410, 240, 'Mã tuyến — tên đường rút gọn — km')
+        p.setFont(QFont('Arial', 26, QFont.Weight.Bold)); p.drawText(70, 240, 'Toàn Hà Nội — tên tuyến ngoài'); p.drawText(2070, 240, 'Phóng to nhóm trong'); p.drawText(3410, 240, 'Mã tuyến — tên đường rút gọn — km' if total<=60 else 'Mã và tên đầu tuyến · bản đồ ghi nhãn 30 tuyến đã chọn')
         main, settings = draw_map(value, city.extent(), 1940, 3190); p.drawImage(55, 265, main)
-        annotate(p, settings, [r for r in rows if r['group'] == 'outside'], (55, 265), (1940, 3190))
+        labels = [r for r in rows if total <= 60 or r['selected_30']]
+        annotate(p, settings, [r for r in labels if r['group'] == 'outside'], (55, 265), (1940, 3190))
         inset_extent = QgsRectangle()
         for row in rows:
             if row['group'] == 'inside': inset_extent.combineExtentWith(source_geometries[row['route_id']].boundingBox())
         value.setSubsetString("\"group\" = 'inside'")
         inset, inner_settings = draw_map(value, inset_extent, 1250, 2260); p.drawImage(2060, 265, inset)
         value.setSubsetString('')
-        annotate(p, inner_settings, [r for r in rows if r['group'] == 'inside'], (2060, 265), (1250, 2260))
+        annotate(p, inner_settings, [r for r in labels if r['group'] == 'inside'], (2060, 265), (1250, 2260))
+        # A dense pool gets a compact index. Label only survey routes on its map.
+        if total > 60:
+            items = sorted(rows, key=lambda r: (r['sampling_zone'], int(r['route_id'][1:])))
+            columns = math.ceil(total / 60)
+            width = 2100 // columns
+            for i, row in enumerate(items):
+                col, line = divmod(i, 60)
+                x, y = 3410 + col*width, 320 + line*51
+                p.setPen(QColor(COLORS[row['group']]))
+                p.setFont(QFont('Arial', 16, QFont.Weight.Bold))
+                p.drawText(x, y, row['route_id'])
+                p.setFont(QFont('Arial', 15))
+                p.setPen(QColor('#253944'))
+                name = QFontMetricsF(p.font()).elidedText(row['first_street'], Qt.TextElideMode.ElideRight, width-92)
+                p.drawText(x+71, y, name)
         rowheight = 49 if total == 60 else 98
-        for i, row in enumerate(rows):
+        for i, row in enumerate(rows if total <= 60 else []):
             y = 320 + i * rowheight
             p.setPen(QColor(COLORS[row['group']])); p.setFont(QFont('Arial', 23, QFont.Weight.Bold))
             p.drawText(3410, y, row['route_id'])
@@ -290,15 +308,15 @@ def _native_export(work, output):
     data = svg_data()
     template = (Path(__file__).parent / 'route_map_template.html').read_text()
     exports = []
-    for total in [30, 60]:
+    for total in [30, size]:
         rows = [r for r in records if r['selected_30']] if total == 30 else records
-        expected_zone = {'A':10,'B':8,'C':12} if total == 30 else {'A':20,'B':20,'C':20}
+        expected_zone = {'A':10,'B':8,'C':12} if total == 30 else quota
         actual_zone = {z: sum(row['sampling_zone'] == z for row in rows) for z in 'ABC'}
         assert actual_zone == expected_zone
-        expected = (18,12) if total == 30 else (40,20)
+        expected = (18,12) if total == 30 else (quota['A'] + quota['B'], quota['C'])
         actual = (sum(r['group'] == 'inside' for r in rows), sum(r['group'] == 'outside' for r in rows))
         assert actual == expected and len(rows) == total
-        payload = dict(data, routes=[r for r in data['routes'] if total == 60 or r['selected_30']], total=total,
+        payload = dict(data, routes=[r for r in data['routes'] if total == size or r['selected_30']], total=total,
                        counts={'inside': actual[0], 'outside': actual[1]}, zone_counts=actual_zone, zone_labels={'A':'A · thí điểm LEZ 2027','B':'B · LEZ 2030 trừ A','C':'C · ngoài LEZ 2030'}, title=f'{total} tuyến ' + ('được chọn' if total == 30 else 'trong bộ ứng viên'),
                        source_snapshot_utc=sampling.get('boundary', {}).get('snapshot_utc', selection['snapshot_utc']))
         encoded = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
@@ -318,7 +336,7 @@ def _native_export(work, output):
                 'network_calls': 0, 'source_files_unchanged': True, 'source_hashes': before_hashes,
                 'route_geometry_hashes': {r['route_id']: r['geometry_sha256'] for r in records}, 'exports': exports}
     (OUTPUT / 'route_maps_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-    (OUTPUT / 'README.md').write_text('# Bản đồ bộ tuyến ABC và LEZ 2030\n\n60 ứng viên: 20 A / 20 B / 20 C. Bộ 30: 10 A trong LEZ / 8 B trong LEZ / 12 C ngoài LEZ.\n\nA theo ba khu thí điểm LEZ 2027; B là phạm vi LEZ 2030 trừ A; C ngoài LEZ 2030 trong Hà Nội. Phạm vi toàn Vành đai 1 triển khai 2028–2029, không thay thế mốc 2027. Bản HTML có tên tuyến, đường đi qua, bộ lọc A/B/C và trong/ngoài LEZ; dữ liệu nhúng không gọi API. PNG và CSV cùng lấy hình học từ bộ mới.\n\nPhân loại A/B/C lấy LEZ làm mốc; A và B trong LEZ 2030, C ngoài LEZ 2030. Hình học đối chiếu OSM chưa được xác minh là GIS pháp lý. G1/G4/G5/G6 và C6 chờ khảo sát.\n', encoding='utf-8')
+    (OUTPUT / 'README.md').write_text(f'# Bản đồ bộ tuyến ABC và LEZ 2030\n\nN{size} gồm {quota["A"]} A, {quota["B"]} B và {quota["C"]} C. Bộ 30 có 10 A trong LEZ / 8 B trong LEZ / 12 C ngoài LEZ.\n\nA theo ba khu thí điểm LEZ 2027; B là phạm vi LEZ 2030 trừ A; C ngoài LEZ 2030 trong Hà Nội. Phạm vi toàn Vành đai 1 triển khai 2028–2029, không thay thế mốc 2027. Bản HTML có tên tuyến, đường đi qua, bộ lọc A/B/C và trong/ngoài LEZ; dữ liệu nhúng không gọi API. PNG và CSV cùng lấy hình học từ bộ mới.\n\nPhân loại A/B/C lấy LEZ làm mốc; A và B trong LEZ 2030, C ngoài LEZ 2030. Hình học đối chiếu OSM chưa được xác minh là GIS pháp lý. G1/G4/G5/G6 và C6 chờ khảo sát.\n', encoding='utf-8')
     result = {'status':'exported','maps':exports,'source_files_unchanged':True,'network_calls':0}
     (OUTPUT / 'export_check.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     return result

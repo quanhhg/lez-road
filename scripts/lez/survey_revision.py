@@ -21,7 +21,7 @@ SAFE_NO_CHANGE = {'none', 'no', 'false', 'no_issue', 'unchanged', 'no_change'}
 
 
 def fixed_feature_space(data, options):
-    """Refit the documented min/max and quartiles on all 60 updated candidates."""
+    """Refit the documented min/max and quartiles on all updated candidates."""
     import numpy as np
     names = sm.FEATURES if options.get('feature_policy') != 'seven_complete_features' else [n for n in sm.FEATURES if n not in ('lanes', 'maxspeed')]
     raw = np.array([[r[n+'_scoring_model'] if n in ('lanes','maxspeed') else r[n] for n in names] for r in data['features']], dtype=float)
@@ -181,13 +181,15 @@ def run(directory, work=WORK):
         write_csv(target/'selected_routes.csv',chosen,list(chosen[0]))
         atomic_json(target/'selected_walks.json',[data['walks'][i] for i in selected])
         atomic_json(target/'decision_history.json',{'greedy':history,'swaps':swaps,'seeds':seeds,'normalization':normal})
-        original = fw.read_json(work/cfg['selection_report'])
+        # Retain the exact pre-survey roster if the latest pointer is republished.
+        origin = input_path(work, manifest.get('source_selection_report') or cfg['selection_report'])
+        original = fw.read_json(origin)
         report.update(status='surveyed_technical_set_frozen' if ready else 'reselected_awaiting_field_evidence',
             cache_hit=False, fingerprint=fingerprint, selected_route_ids=ids, summary=summary, blocked_routes=blocked,
             changed_routes={'removed':sorted(set(original['selected_route_ids'])-set(ids)), 'added':sorted(set(ids)-set(original['selected_route_ids']))},
             pending_selected_routes=sorted(set(ids)-eligible), surveyed_set_locked=ready,
             official_gis_verified=False, policy_version=options['policy_version'], source_bundle=relative(directory,work),
-            origin_selection_report=cfg['selection_report'], mandatory_gates=original['mandatory_gates'],
+            origin_selection_report=relative(origin,work), mandatory_gates=original['mandatory_gates'],
             snapshot_utc=original.get('snapshot_utc'), measurement_verified=False,
             paths={'directory':relative(target,work),'selected_routes':relative(target/'selected_routes.csv',work)})
         atomic_json(target/'qa.json',report)

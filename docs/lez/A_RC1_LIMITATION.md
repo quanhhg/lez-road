@@ -1,12 +1,12 @@
 # Giới hạn A×RC1 trong thiết kế mẫu LEZ
 
-**Ghi nhận ngày 06/10/2026:** chưa sinh được tuyến A×RC1 đủ điều kiện theo mạng, ranh giới và quy tắc định tuyến hiện hành. Ô này vẫn được giữ trong ma trận và mẫu số đánh giá. Đây là giới hạn được ghi nhận của thiết kế mẫu hiện tại.
+**Kiểm tra lại ngày 14/12/2026 trên N360.** chưa sinh được tuyến A×RC1 đủ điều kiện theo mạng, ranh giới và quy tắc định tuyến hiện hành. Ô này vẫn được giữ trong ma trận và mẫu số đánh giá. Đây là giới hạn được ghi nhận của thiết kế mẫu hiện tại.
 
 A là vùng thí điểm LEZ 2027 KV1/KV2/KV3 trong cấu hình LEZ-first của dự án. RC1 được ánh xạ từ các giá trị OSM `primary` và `primary_link`; không đồng nhất RC1 với một kết luận pháp lý về cấp đường hoặc quyền đi xe máy.
 
 ## Phạm vi của kết luận
 
-Kết luận áp dụng cho snapshot OSM **01/10/2026 00:00:00 UTC**, chính sách `LEZ2027_2030_LEZ_FIRST_v1` và bundle sinh tuyến `work/data/processed/sampling_abc/87994b561209e33f58dc`.
+Kết luận áp dụng cho snapshot OSM **01/10/2026 00:00:00 UTC**, chính sách `LEZ2027_2030_LEZ_FIRST_v1` và bundle sinh tuyến `work/data/processed/sampling_abc/951184b2b25feb7014d7`.
 
 **Có đường RC1 giao với vùng A.** Kết luận chính xác là không còn phần đường RC1 nguyên vẹn đủ điều kiện cho bộ sinh tuyến sau các bộ lọc hiện tại. Không suy ra rằng A không có đường RC1, toàn bộ RC1 bị cấm xe máy, hoặc mọi thiết kế tuyến khác đều không khả thi. Quyền đi thực tế vẫn cần được xác minh theo ngày, giờ và hướng đi.
 
@@ -22,14 +22,14 @@ Kết luận áp dụng cho snapshot OSM **01/10/2026 00:00:00 UTC**, chính sá
 | Phần nằm trọn trong A trước khi loại dải bất định | 105 phần |
 | Trong 105 phần trên, phần giao dải bất định và bị loại | 105 phần |
 | Chiều dài phần đường RC1 còn đủ điều kiện sinh tuyến trong A | **0 m** |
-| Chiều dài RC1 trong A được bộ 60 ứng viên đi qua | **0 m** |
+| Chiều dài RC1 trong A được bộ 360 ứng viên đi qua | **0 m** |
 
 Các phần cắt qua ranh giới cũng giao dải bất định; bảng dùng lý do loại chính theo thứ tự kiểm tra để không đếm trùng 3 phần này. Tổng cộng cả 108 phần đều giao dải bất định.
 
 Nguồn số liệu:
 
-- `work/data/processed/sampling_abc/87994b561209e33f58dc/network_matrix.csv`: chiều dài mạng sau giao cắt, đếm phần vật lý một lần.
-- `work/data/processed/sampling_abc/87994b561209e33f58dc/routing_network_matrix.csv`: chiều dài phần đường nguyên vẹn còn đủ điều kiện định tuyến.
+- `work/data/processed/sampling_abc/951184b2b25feb7014d7/network_matrix.csv`: chiều dài mạng sau giao cắt, đếm phần vật lý một lần.
+- `work/data/processed/sampling_abc/951184b2b25feb7014d7/routing_network_matrix.csv`: chiều dài phần đường nguyên vẹn còn đủ điều kiện định tuyến.
 - `network_parts.gpkg`, `policy_boundaries.gpkg` trong cùng bundle và lớp `scope_parts` của mạng nguồn: đối chiếu từng `part_id`, chiều dài trong A và giao với dải bất định bằng EPSG:3405.
 - [Báo cáo bằng chứng A×RC1](../../reports/sampling/A_RC1_limitation.json): số liệu, 108 phần đường, lý do loại và SHA-256 của nguồn. Đây là báo cáo bổ sung, không sửa bundle dẫn xuất đã đóng phiên bản.
 
@@ -45,7 +45,7 @@ Các quy tắc được thực hiện trong `work/scripts/lez/sampling_abc.py` v
 
 - Giữ **12 ô A/B/C × RC1–RC4** trong ma trận. Báo bộ mẫu hiện tại có tuyến ở **11/12 ô**, thiếu A×RC1.
 - Giữ chiều dài RC1 của A trong mẫu số mạng, cơ cấu mục tiêu, độ phủ và D. Chiều dài mẫu của ô này vẫn là 0; không loại ô hoặc đổi mẫu số để làm đẹp kết quả.
-- Giữ 60 ứng viên **A20/B20/C20**; 20 mục tiêu A hiện được phân bổ **RC2=6, RC3=7, RC4=7**. B và C giữ 5 mục tiêu mỗi RC. Đây là phân bổ số ứng viên, không phải ước lượng tỷ trọng chiều dài mạng.
+- N360 có **120 ứng viên mỗi vùng**. Vùng A gồm **36 RC2, 47 RC3 và 37 RC4**. Vùng B và C mỗi vùng có 35 RC1, 35 RC2, 25 RC3 và 25 RC4. Đây là phân bổ số ứng viên, không phải ước lượng tỷ trọng chiều dài mạng.
 - Giữ bộ 30 theo **A10/B8/C12 = 18 trong/12 ngoài LEZ2030** và giữ các tiêu chí, trọng số, thuật toán chọn tuyến hiện hành.
 - Ghi A×RC1 như một hạn chế về tính đại diện của vùng A. Không coi đạt quota tuyến là đã phủ đầy đủ mọi loại đường hoặc đã xác minh thực địa.
 

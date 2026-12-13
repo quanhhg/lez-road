@@ -142,6 +142,8 @@ def route_sources(project, selection_report=None):
             raise ValueError("Selected route snapshot failed immutable integrity validation")
     network_report = project / "reports/lez/latest_pipeline.json"
     network = json.loads(network_report.read_text(encoding="utf-8"))
+    if "selected_routes" not in selection["paths"]:
+        raise ValueError("Expected the published project selection, not a detached experiment report")
     selected_csv = resolve(project, selection["paths"]["selected_routes"])
     walks = directory / "selected_walks.json"
     # Selection stores the exact graph/network provenance: prefer those paths
@@ -157,11 +159,23 @@ def route_sources(project, selection_report=None):
     for name in graph_names + network_names:
         if hashes[str(resolve(project, name))] != gated[name]:
             raise ValueError("Selection source provenance hash mismatch: " + name)
-    rows = read_table(selected_csv, ["route_id", "sampling_zone", "policy_version"])[0]
+    rows, issues = read_table(selected_csv, ["route_id", "sampling_zone", "policy_version"])
+    if issues:
+        raise ValueError("Invalid selection CSV: " + ", ".join(issues))
     metadata = {r["route_id"]: r for r in rows}
     if len(metadata) != len(rows):
         raise ValueError("Duplicate route identifiers in selected route snapshot")
     walk_rows = json.loads(walks.read_text())
+    ids = [w["route_id"] for w in walk_rows]
+    if (len(ids) != len(set(ids)) or set(ids) != set(metadata)
+            or set(selection.get("selected_route_ids", ids)) != set(ids)):
+        raise ValueError("Selected IDs disagree across report, CSV and directed walks")
+    config_path = project / "config/selection_30.json"
+    if config_path.is_file() and latest == resolve(project, "reports/selection/latest_selection_30.json"):
+        pin = json.loads(config_path.read_text()).get("approved_selection")
+        if pin and (not manifest_path.is_file() or ids != pin["route_ids"]
+                    or digest([[w["route_id"], w["arc_ids"]] for w in walk_rows]) != pin["ordered_walks_digest"]):
+            raise ValueError("Active GPS source differs from the approved route IDs or ordered arcs")
     bundle_walk_hash = hashes[str(walks)]
     origin = selection.get("origin_selection_report")
     if origin:
@@ -181,7 +195,6 @@ def route_sources(project, selection_report=None):
             "graph_sha256": hashes[str(graph)], "network_sha256": hashes[str(gpkg)],
             "sampling_zone": metadata[rid]["sampling_zone"], "policy_version": metadata[rid]["policy_version"]})
         metadata[rid]["source_bundle_sha256"] = bundle
-    if len(walk_rows) != len(metadata): raise ValueError("Selected walks and metadata count differ")
     return {"selection": str(latest), "walks": str(walks), "graph": str(graph), "network": str(gpkg),
             "selected_routes": str(selected_csv), "hashes": hashes, "routes": metadata,
             "source_bundle_sha256": bundle, "selection_status": selection.get("status"), "snapshot_utc": selection.get("snapshot_utc")}

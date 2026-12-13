@@ -1,6 +1,6 @@
 # Kiểm tra độ nhạy trước khảo sát
 
-Notebook `work/notebooks/09_automate_project.ipynb` tự chạy bước độ nhạy sau khi chọn 30 và hiển thị kết quả ở mục **4**. Mục **7a–7c** notebook 06 vẫn dùng để chạy riêng. Module `work/scripts/lez/selection_sensitivity.py` dùng Python thường + NumPy đã có, không cần import QGIS hoặc gửi API. Phân tích đọc bộ 60, graph, bảng biến và cổng GIS đã kiểm tra; không dựng lại hình học.
+Notebook `work/notebooks/09_automate_project.ipynb` tự chạy bước độ nhạy sau khi chọn 30 và hiển thị kết quả ở mục **4**. Mục **7a–7c** notebook 06 vẫn dùng để chạy riêng. Module `work/scripts/lez/selection_sensitivity.py` dùng Python thường + NumPy đã có, không cần import QGIS hoặc gửi API. Phân tích đọc bộ 360, graph, bảng biến và cổng GIS đã kiểm tra; không dựng lại hình học.
 
 Đầu ra riêng: `work/reports/selection/latest_sensitivity.json`. Luôn lấy đường dẫn bundle từ trường `paths` trong báo cáo; báo cáo chi tiết là `REPORT.md` trong bundle. Giữ nguyên bộ 30 công bố ở `latest_selection_30.json`.
 
@@ -36,7 +36,7 @@ Cấu hình ở `work/config/selection_sensitivity.json`. Giữ **A10/B8/C12 = 1
 
 | Nhóm | Thay đổi |
 |---|---|
-| Chuẩn hóa X | Min–max và z-score, fit đủ 60 ứng viên ở mỗi kịch bản; z-score dùng độ lệch chuẩn quần thể (`ddof=0`) |
+| Chuẩn hóa X | Min–max và z-score, fit đủ 360 ứng viên ở mỗi kịch bản; z-score dùng độ lệch chuẩn quần thể (`ddof=0`) |
 | Trọng số | ±20% tương đối cho từng C1–C7 và hai nhóm C1/C2, C4/C5; chuẩn hóa tổng trở lại 100% |
 | Tiêu chí hằng | Quy tắc cơ sở giữ trọng số và nhận 1, so với bỏ tiêu chí hằng và chuẩn hóa lại trọng số |
 | P_ô | 25%, 30% cơ sở và 40% |
@@ -77,4 +77,4 @@ So sánh D và độ phủ theo cùng mạng mục tiêu. “Chiều dài mạng
 
 Khi đổi số biến hoặc ngưỡng P_ô, xem thêm `material_cells_common_30pct`, `quantile_groups_common_9_features` và `metrics_common_basis` để so trên cùng cơ sở. Kiểm riêng từng nhóm; không lấy tần suất gộp làm bảng xếp hạng tự động thay tuyến. Chưa đặt ngưỡng “đạt” mặc định cho Jaccard.
 
-Ưu tiên khảo sát tuyến thay đổi giữa kịch bản, tỷ lệ thiếu làn/tốc độ cao và quyền đi/neo/C6 chưa rõ. Gợi ý thay thế khi giả lập C6=0 chưa chứng minh tuyến dự phòng chạy được thực tế. Độ ổn định chỉ có ý nghĩa trong **pool 60 và phạm vi kỹ thuật cố định hiện tại**; không kiểm được ranh giới pháp lý, sai số OSM chưa mô hình hóa hoặc tối ưu toàn cục. A×RC1 vẫn là giới hạn cần báo.
+Ưu tiên khảo sát tuyến thay đổi giữa kịch bản, tỷ lệ thiếu làn/tốc độ cao và quyền đi/neo/C6 chưa rõ. Gợi ý thay thế khi giả lập C6=0 chưa chứng minh tuyến dự phòng chạy được thực tế. Độ ổn định chỉ có ý nghĩa trong **pool 360 và phạm vi kỹ thuật cố định hiện tại**; không kiểm được ranh giới pháp lý, sai số OSM chưa mô hình hóa hoặc tối ưu toàn cục. A×RC1 vẫn là giới hạn cần báo.
